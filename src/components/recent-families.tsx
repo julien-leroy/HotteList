@@ -23,6 +23,8 @@ export function RememberFamily({ slug, name }: Fam) {
     try {
       localStorage.setItem(KEY, JSON.stringify([{ slug, name }, ...read().filter((f) => f.slug !== slug)].slice(0, 5)));
     } catch {}
+    // Pour rouvrir l'appli directement ici (voir /ouvrir)
+    document.cookie = `hl-derniere-famille=${encodeURIComponent(slug)}; path=/; max-age=31536000; samesite=lax`;
   }, [slug, name]);
   return null;
 }

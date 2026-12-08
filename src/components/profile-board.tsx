@@ -419,7 +419,7 @@ function ItemBody({
       <div className="flex min-w-0 flex-1 flex-col gap-[5px]">
         <span className="overflow-hidden text-[15px] leading-tight font-semibold text-ellipsis whitespace-nowrap">{gift.title}</span>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="tag">{formatPrice(gift.price)}</span>
+          {gift.price && <span className="tag">{formatPrice(gift.price)}</span>}
           {gift.favorite && <span className="fav-badge"><IconStar size={12} /> Coup de cœur</span>}
           {!isSelf && st.kind === "OTHER" && <span className="pill" style={{ background: "#F6DCDD", color: "#7E1621", minHeight: 24 }}>Réservé · {st.by}</span>}
           {!isSelf && st.kind === "MINE" && <span className="pill" style={{ background: "#DCEDE2", color: "#14492F", minHeight: 24 }}>Réservé par vous</span>}

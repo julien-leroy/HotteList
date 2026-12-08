@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "HotteList", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#7E1621" };
+export const viewport: Viewport = { themeColor: "#7E1621", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

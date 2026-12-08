@@ -69,7 +69,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="min-h-screen bg-creme">
-      <FestiveHeader user={user} current="profil">
+      <FestiveHeader user={user} current="profil" compact>
         <div className="flex flex-col gap-2.5">
           <HeroTitle>Mon profil</HeroTitle>
           <p className="m-0 text-base hero-soft">

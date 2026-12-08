@@ -413,7 +413,7 @@ export function GiftForm(props: Props) {
             <div className="flex flex-col gap-2 px-3.5 pt-3 pb-3.5">
               <span className="text-[15px] font-semibold">{d.title || "Titre du cadeau"}</span>
               <span className="flex items-center gap-2">
-                <span className="tag self-start">{formatPrice(d.price)}</span>
+                {d.price && <span className="tag self-start">{formatPrice(d.price)}</span>}
                 {favorite && <IconStar size={15} style={{ color: "#D9A93E" }} />}
               </span>
             </div>

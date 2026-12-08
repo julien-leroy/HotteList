@@ -272,7 +272,7 @@ function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; co
     <>
       {st.kind === "FREE" && (
         <>
-          <button className="btn b-go" type="button" disabled={pending} style={compact ? undefined : { flex: 1 }} onClick={() => run(() => takeGift(gift.id, "SEUL"), "Réservé ! C'est dans votre liste de courses.", undefined, { run: () => leaveGift(gift.id) })}>
+          <button className="btn b-go" type="button" disabled={pending} style={compact ? undefined : { flex: 1 }} onClick={() => run(() => takeGift(gift.id, "SEUL"), "Réservé ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>
             {!compact && <IconBookmark />} Réserver
           </button>
           <button
@@ -293,7 +293,7 @@ function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; co
         </button>
       )}
       {st.kind === "GROUP" && !st.mine && (
-        <button className="btn b-gold" type="button" disabled={pending} style={compact ? undefined : { flex: 1 }} onClick={() => run(() => joinGroup(gift.id), "Vous participez ! C'est dans votre liste de courses.", undefined, { run: () => leaveGift(gift.id) })}>
+        <button className="btn b-gold" type="button" disabled={pending} style={compact ? undefined : { flex: 1 }} onClick={() => run(() => joinGroup(gift.id), "Vous participez ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>
           Participer
         </button>
       )}
@@ -336,7 +336,7 @@ function GiftCard({ gift, onOpen }: { gift: VisibleGift; onOpen: () => void }) {
           </span>
           {gift.description && <span className="gift-desc">{gift.description}</span>}
           <span className="flex items-center justify-between gap-2">
-            <span className="tag">{formatPrice(gift.price)}</span>
+            {gift.price && <span className="tag">{formatPrice(gift.price)}</span>}
             {gift.favorite && <span className="fav-badge"><IconStar size={12} /> Coup de cœur</span>}
           </span>
           {gift.secret?.changedSinceMine && <span className="text-xs font-semibold text-[#8A6516]">Modifié depuis votre réservation</span>}
@@ -390,7 +390,7 @@ function GiftRow({ gift, onOpen }: { gift: VisibleGift; onOpen: () => void }) {
           </span>
           {meta && <span className="text-[13px] text-gris">{meta}</span>}
         </span>
-        <span className="tag">{formatPrice(gift.price)}</span>
+        {gift.price && <span className="tag">{formatPrice(gift.price)}</span>}
       </button>
       {st.kind !== "HIDDEN" && (
         <div className="flex flex-wrap items-center justify-end gap-2">

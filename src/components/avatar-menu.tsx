@@ -46,7 +46,7 @@ export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | nu
             <Link href="/familles" style={{ color: "#1F3A2C" }}>Mes familles</Link>
           </Dropdown.Item>
           <Dropdown.Item asChild className={item}>
-            <Link href="/courses" style={{ color: "#1F3A2C" }}>Ma liste de courses</Link>
+            <Link href="/courses" style={{ color: "#1F3A2C" }}>Ma hotte</Link>
           </Dropdown.Item>
           {user.verified && (
             <Dropdown.Item asChild className={item}>

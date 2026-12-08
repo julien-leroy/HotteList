@@ -11,7 +11,7 @@ export function displayName(u: { firstName: string; lastName?: string | null }) 
 }
 
 export function formatPrice(price?: string | null) {
-  if (!price) return "Prix libre";
+  if (!price) return "";
   const p = price.trim();
   if (/^\d+([.,]\d{1,2})?$/.test(p)) return `${p.replace(".", ",")} €`;
   return p;

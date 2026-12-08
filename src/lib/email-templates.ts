@@ -151,7 +151,7 @@ export function renderReminderEmail(opts: {
       <p style="margin:0 0 8px;font-size:16px;line-height:1.5;">${free ? `<strong>${free} souhait${free > 1 ? "s attendent" : " attend"} encore quelqu'un :</strong>` : "Tous les souhaits ont trouvé quelqu'un. Bravo !"}</p>
       ${free ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px dotted #D9A93E;border-bottom:2px dotted #D9A93E;margin:6px 0 16px;">${lines.filter((l) => l.free).map(row).join("")}</table>` : ""}
       ${toBuy ? `<p style="margin:0 0 14px;font-size:15px;line-height:1.5;">Il vous reste <strong>${toBuy} cadeau${toBuy > 1 ? "x" : ""} à acheter</strong>.</p>` : ""}
-      <p style="margin:0 0 22px;">${btn(familyUrl, "Voir les listes", "#CF2B35", "#FFF9EE")}${toBuy ? btn(coursesUrl, "Ma liste de courses", "#F6E7C1", "#5C4214") : ""}</p>
+      <p style="margin:0 0 22px;">${btn(familyUrl, "Voir les listes", "#CF2B35", "#FFF9EE")}${toBuy ? btn(coursesUrl, "Ma hotte", "#F6E7C1", "#5C4214") : ""}</p>
     </td></tr>
     <tr><td style="padding:14px 28px;background:#1F4D36;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#D8E8DE;">
       Vous recevez ce rappel car votre adresse est confirmée sur HotteList. <a href="${settingsUrl}" style="color:#FFCB2E;">Ne plus recevoir ces rappels</a>

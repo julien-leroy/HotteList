@@ -49,7 +49,7 @@ export default async function Partager({ searchParams }: { searchParams: Promise
 
   return (
     <div className="min-h-screen bg-creme">
-      <FestiveHeader user={user}>
+      <FestiveHeader user={user} compact>
         <div className="flex flex-col gap-2.5">
           <HeroTitle>Ajouter à ma liste</HeroTitle>
         </div>

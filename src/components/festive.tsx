@@ -6,6 +6,8 @@ import { AvatarMenu } from "./avatar-menu";
 import { NotificationBell } from "./notification-bell";
 import { InstallButton, InstallPrompt } from "./install-app";
 import type { CurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { BottomBar } from "./bottom-bar";
 
 const BULB_COLORS = ["#F2C65A", "#FF4A5C", "#5FB37C", "#6F8FD8", "#F2C65A", "#FF4A5C", "#5FB37C", "#E8823A"];
 
@@ -75,7 +77,7 @@ export function Holly({ size = 26 }: { size?: number }) {
 export type HeroTone = "bordeaux" | "sapin";
 
 /** En-tête festif commun : guirlande, logo, navigation, puis le contenu du héros. */
-export function FestiveHeader({
+export async function FestiveHeader({
   user,
   current,
   tone = "sapin",
@@ -85,15 +87,19 @@ export function FestiveHeader({
   user: CurrentUser;
   current?: "familles" | "profil" | "courses";
   tone?: HeroTone;
-  /** en-tête bas (page qu'on ouvre pour agir vite, ex. Mes courses) */
+  /** en-tête bas (toutes les pages sauf l'accueil « Mes familles ») */
   compact?: boolean;
   children: ReactNode;
 }) {
-  const navLink = (href: string, label: string, short: string, key: string, hideOnMobile = false) => (
+  // Cadeaux qu'il me reste à gérer (Ma hotte), pour le compteur de l'onglet
+  const todo = await db.giftParticipant.count({
+    where: { userId: user.id, status: "A_ACHETER", gift: { archivedAt: null, deletedAt: null, family: { memberships: { some: { userId: user.id } } } } },
+  });
+  const navLink = (href: string, label: string, key: string) => (
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
-      className={`px-1 py-2.5 text-[15px] font-semibold whitespace-nowrap no-underline${hideOnMobile ? " hidden sm:inline" : ""}`}
+      className="hidden px-1 py-2.5 text-[15px] font-semibold whitespace-nowrap no-underline sm:inline"
       style={{
         color: "#FFF9EE",
         textDecoration: current === key ? "underline" : "none",
@@ -102,8 +108,7 @@ export function FestiveHeader({
         textUnderlineOffset: 7,
       }}
     >
-      <span className="hidden sm:inline">{label}</span>
-      <span className="sm:hidden">{short}</span>
+      {label}
     </Link>
   );
   return (
@@ -114,18 +119,21 @@ export function FestiveHeader({
           <Logo size={24} tone={tone === "sapin" ? "pine" : "bordeaux"} hideWordOnMobile />
         </Link>
         <nav className="flex min-w-0 items-center gap-2.5 sm:gap-[18px]" aria-label="Navigation">
-          {navLink("/familles", "Mes familles", "Familles", "familles")}
-          {navLink("/courses", "Mes courses", "Courses", "courses")}
-          {navLink("/profil", "Mon profil", "Profil", "profil", true)}
+          {navLink("/familles", "Mes familles", "familles")}
+          {navLink("/courses", todo ? `Ma hotte · ${todo}` : "Ma hotte", "courses")}
+          {navLink("/profil", "Mon profil", "profil")}
           <InstallButton />
           {/* proposition d'installation : seulement une fois connecté (pas pendant la création de compte) */}
           <InstallPrompt />
-          <NotificationBell />
+          <span className="hidden sm:contents">
+            <NotificationBell />
+          </span>
           <AvatarMenu user={user} />
         </nav>
       </div>
       <div className={`relative z-[1] mx-auto max-w-[1200px] px-6 ${compact ? "pt-3 pb-[max(56px,7vw)]" : "pt-8 pb-[100px]"}`}>{children}</div>
       <Treeline height={compact ? 48 : 80} />
+      <BottomBar current={current} verified={user.verified} userId={user.id} todo={todo} bell={<NotificationBell tab />} />
     </section>
   );
 }

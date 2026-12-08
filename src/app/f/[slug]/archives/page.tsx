@@ -42,7 +42,7 @@ export default async function Archives({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="min-h-screen bg-creme">
-      <FestiveHeader user={user} tone="bordeaux">
+      <FestiveHeader user={user} current="familles" tone="bordeaux" compact>
         <div className="flex flex-col gap-2.5">
           <Link href={`/f/${family.slug}`} className="text-sm font-semibold no-underline" style={{ color: "var(--hero-soft)" }}>
             ← {family.name}
@@ -68,7 +68,7 @@ export default async function Archives({ params }: { params: Promise<{ slug: str
                       <li key={g.id} className="flex flex-col gap-0.5 rounded-xl bg-ivoire px-3 py-2" style={{ border: "1px solid #E3D6BA" }}>
                         <span className="flex items-center justify-between gap-2">
                           <span className="font-semibold">{g.title}</span>
-                          <span className="tag">{formatPrice(g.price)}</span>
+                          {g.price && <span className="tag">{formatPrice(g.price)}</span>}
                         </span>
                         {g.recipientId !== user.id && g.participants.length > 0 && (
                           <span className="text-[13px] text-gris">Offert par {g.participants.map((p) => p.user.firstName).join(", ")}</span>

@@ -1,4 +1,4 @@
-// Ce que « Mes courses » garde sur l'appareil pour s'ouvrir sans réseau.
+// Ce que « Ma hotte » garde sur l'appareil pour s'ouvrir sans réseau.
 export const COURSES_DATA_KEY = "hl-courses";
 export const COURSES_PENDING_KEY = "hl-courses-pending";
 

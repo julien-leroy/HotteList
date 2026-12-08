@@ -1,6 +1,6 @@
 // Service worker de HotteList.
 // - Rend le site installable (« Installer l'application »).
-// - Garde « Mes courses » pour l'ouvrir tout de suite, même sans réseau : la page est servie depuis
+// - Garde « Ma hotte » pour l'ouvrir tout de suite, même sans réseau : la page est servie depuis
 //   l'appareil puis remise à jour en arrière-plan ; la liste elle-même se rafraîchit par /api/courses.
 // - Tout le reste du site passe directement par le réseau, comme avant (toujours à jour).
 
@@ -69,7 +69,7 @@ self.addEventListener("fetch", (e) => {
 
   if (req.mode !== "navigate") return;
 
-  // Mes courses : affichée tout de suite depuis l'appareil, mise à jour en arrière-plan
+  // Ma hotte : affichée tout de suite depuis l'appareil, mise à jour en arrière-plan
   if (url.pathname === OFFLINE_PAGE) {
     e.respondWith(
       (async () => {
@@ -85,7 +85,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Autre page sans réseau (ex. l'appli rouverte dans le métro) : on bascule sur Mes courses si on l'a
+  // Autre page sans réseau (ex. l'appli rouverte dans le métro) : on bascule sur Ma hotte si on l'a
   e.respondWith(
     fetch(req).catch(async () => {
       const cached = await caches.match(OFFLINE_PAGE, { cacheName: PAGES, ignoreVary: true });

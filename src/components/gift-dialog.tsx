@@ -94,7 +94,7 @@ export function GiftDialog({
                   <div className="flex flex-col gap-3">
                     <Dialog.Title className="font-display m-0 text-[32px] leading-[1.1] font-bold">{gift.title}</Dialog.Title>
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="tag" style={{ fontSize: 15 }}>{formatPrice(gift.price)}</span>
+                      {gift.price && <span className="tag" style={{ fontSize: 15 }}>{formatPrice(gift.price)}</span>}
                       {gift.favorite && <span className="fav-badge"><IconStar size={13} /> Coup de cœur</span>}
                     </div>
                     {gift.description && <p className="m-0 text-[15px] leading-relaxed whitespace-pre-line text-[#3E3B2E]">{gift.description}</p>}
@@ -114,7 +114,7 @@ export function GiftDialog({
                         <span className="text-sm font-semibold">Personne ne s&apos;en occupe encore.</span>
                         {gift.can.take && (
                           <div className="flex flex-wrap gap-2.5">
-                            <button className="btn b-go" disabled={pending} onClick={() => run(() => takeGift(gift.id, "SEUL"), "Réservé ! C'est dans votre liste de courses.", undefined, { run: () => leaveGift(gift.id) })}>Je le réserve</button>
+                            <button className="btn b-go" disabled={pending} onClick={() => run(() => takeGift(gift.id, "SEUL"), "Réservé ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>Je le réserve</button>
                             <button className="btn b-gold" disabled={pending} onClick={() => run(() => takeGift(gift.id, "A_PLUSIEURS"), "Cadeau à plusieurs lancé.", undefined, { run: () => leaveGift(gift.id) })}>Lancer un cadeau à plusieurs</button>
                           </div>
                         )}
@@ -144,7 +144,7 @@ export function GiftDialog({
                           ))}
                         </div>
                         <div className="flex flex-wrap gap-2.5">
-                          {!st.mine && gift.can.take && <button className="btn b-gold" disabled={pending} onClick={() => run(() => joinGroup(gift.id), "Vous participez ! C'est dans votre liste de courses.", undefined, { run: () => leaveGift(gift.id) })}>Participer</button>}
+                          {!st.mine && gift.can.take && <button className="btn b-gold" disabled={pending} onClick={() => run(() => joinGroup(gift.id), "Vous participez ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>Participer</button>}
                           {st.mine && <button className="btn b-quiet" disabled={pending} onClick={() => run(() => leaveGift(gift.id))}>Ne plus participer</button>}
                         </div>
                       </>
@@ -154,7 +154,7 @@ export function GiftDialog({
 
                 {s?.myStatus && !editing && (
                   <div className="flex flex-col gap-1.5">
-                    <span className="label" id="st-label">Mes courses <span className="opt">(visible par vous seul)</span></span>
+                    <span className="label" id="st-label">Ma hotte <span className="opt">(visible par vous seul)</span></span>
                     <div className="seg self-start" role="group" aria-labelledby="st-label">
                       <button type="button" aria-pressed={s.myStatus === "A_ACHETER"} disabled={pending} onClick={() => run(() => setPurchaseStatus(gift.id, "A_ACHETER"))}>À faire</button>
                       <button type="button" aria-pressed={s.myStatus !== "A_ACHETER"} disabled={pending} onClick={() => run(() => setPurchaseStatus(gift.id, "ACHETE"))}>C&apos;est géré ✓</button>

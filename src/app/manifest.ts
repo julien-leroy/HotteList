@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "HotteList — listes de Noël en famille",
     short_name: "HotteList",
     description: "Les listes de cadeaux de toute la famille, sans gâcher la surprise.",
-    start_url: "/familles",
+    start_url: "/ouvrir",
     scope: "/",
     display: "standalone",
     background_color: "#7E1621",
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       params: { title: "title", text: "text", url: "url" },
     },
     shortcuts: [
-      { name: "Ma liste de courses", url: "/courses" },
+      { name: "Ma hotte", url: "/courses" },
       { name: "Mon profil", url: "/profil" },
     ],
   };
