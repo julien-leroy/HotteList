@@ -79,11 +79,14 @@ export function FestiveHeader({
   user,
   current,
   tone = "sapin",
+  compact = false,
   children,
 }: {
   user: CurrentUser;
   current?: "familles" | "profil" | "courses";
   tone?: HeroTone;
+  /** en-tête bas (page qu'on ouvre pour agir vite, ex. Mes courses) */
+  compact?: boolean;
   children: ReactNode;
 }) {
   const navLink = (href: string, label: string, short: string, key: string, hideOnMobile = false) => (
@@ -106,11 +109,11 @@ export function FestiveHeader({
   return (
     <section className={`hero hero-${tone} relative overflow-hidden`}>
       <Garland />
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 pt-1">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 pt-1 sm:gap-4 sm:px-6">
         <Link href="/familles" className="logo" aria-label="HotteList, mes familles">
           <Logo size={24} tone={tone === "sapin" ? "pine" : "bordeaux"} hideWordOnMobile />
         </Link>
-        <nav className="flex items-center gap-3.5 sm:gap-[18px]" aria-label="Navigation">
+        <nav className="flex min-w-0 items-center gap-2.5 sm:gap-[18px]" aria-label="Navigation">
           {navLink("/familles", "Mes familles", "Familles", "familles")}
           {navLink("/courses", "Mes courses", "Courses", "courses")}
           {navLink("/profil", "Mon profil", "Profil", "profil", true)}
@@ -121,8 +124,8 @@ export function FestiveHeader({
           <AvatarMenu user={user} />
         </nav>
       </div>
-      <div className="relative z-[1] mx-auto max-w-[1200px] px-6 pt-8 pb-[100px]">{children}</div>
-      <Treeline />
+      <div className={`relative z-[1] mx-auto max-w-[1200px] px-6 ${compact ? "pt-3 pb-[max(56px,7vw)]" : "pt-8 pb-[100px]"}`}>{children}</div>
+      <Treeline height={compact ? 48 : 80} />
     </section>
   );
 }

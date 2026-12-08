@@ -7,6 +7,7 @@ import { logout } from "@/app/actions/auth";
 import { switchProfile } from "@/app/actions/guest";
 import { Avatar, type AvatarPerson } from "./avatar";
 import { confirmDialog } from "./toaster";
+import { forgetOfflineCourses } from "@/lib/offline-courses";
 
 /** Menu de l'avatar : profil, compte, déconnexion (plus de déconnexion au premier clic). */
 export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | null; verified: boolean } }) {
@@ -60,6 +61,7 @@ export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | nu
               disabled={pending}
               onSelect={(e) => {
                 e.preventDefault();
+                forgetOfflineCourses();
                 start(() => switchProfile());
               }}
             >
@@ -72,13 +74,20 @@ export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | nu
             disabled={pending}
             onSelect={(e) => {
               e.preventDefault();
-              if (user.verified) return start(() => logout());
+              if (user.verified) {
+                forgetOfflineCourses();
+                return start(() => logout());
+              }
               // Sans compte HotteList, pas de mot de passe : il reviendra par le lien de la famille, en touchant son nom.
               void confirmDialog({
                 title: "Se déconnecter ?",
                 message: "Pour revenir, rouvrez le lien de la famille et touchez votre nom. Créez votre compte pour pouvoir vous reconnecter de partout.",
                 confirmLabel: "Se déconnecter",
-              }).then((ok) => ok && start(() => logout()));
+              }).then((ok) => {
+                if (!ok) return;
+                forgetOfflineCourses();
+                start(() => logout());
+              });
             }}
           >
             {pending ? "Déconnexion…" : "Se déconnecter"}

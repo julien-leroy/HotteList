@@ -263,7 +263,7 @@ async function rejoin(giftId: string) {
   return r.ok ? r : takeGift(giftId, "A_PLUSIEURS");
 }
 
-const STATUS_LABEL = { A_ACHETER: "à acheter", ACHETE: "acheté", EMBALLE: "emballé" } as const;
+const STATUS_LABEL = { A_ACHETER: "à faire", ACHETE: "géré ✓", EMBALLE: "géré ✓" } as const;
 
 function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; compact?: boolean }) {
   const { pending, run } = useAction();

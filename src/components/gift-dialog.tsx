@@ -154,13 +154,10 @@ export function GiftDialog({
 
                 {s?.myStatus && !editing && (
                   <div className="flex flex-col gap-1.5">
-                    <span className="label" id="st-label">Où j&apos;en suis <span className="opt">(visible par vous seul)</span></span>
+                    <span className="label" id="st-label">Mes courses <span className="opt">(visible par vous seul)</span></span>
                     <div className="seg self-start" role="group" aria-labelledby="st-label">
-                      {(["A_ACHETER", "ACHETE", "EMBALLE"] as const).map((v) => (
-                        <button key={v} type="button" aria-pressed={s.myStatus === v} disabled={pending} onClick={() => run(() => setPurchaseStatus(gift.id, v))}>
-                          {v === "A_ACHETER" ? "À acheter" : v === "ACHETE" ? "Acheté" : "Emballé"}
-                        </button>
-                      ))}
+                      <button type="button" aria-pressed={s.myStatus === "A_ACHETER"} disabled={pending} onClick={() => run(() => setPurchaseStatus(gift.id, "A_ACHETER"))}>À faire</button>
+                      <button type="button" aria-pressed={s.myStatus !== "A_ACHETER"} disabled={pending} onClick={() => run(() => setPurchaseStatus(gift.id, "ACHETE"))}>C&apos;est géré ✓</button>
                     </div>
                   </div>
                 )}
