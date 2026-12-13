@@ -532,3 +532,16 @@ textarea.gf-desc { min-height: 96px; }
   body:has(.bottom-bar) .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 @media print{.bottom-bar{display:none!important}}
+
+/* Téléphone : une popup ouverte passe devant tout, barre d'onglets comprise (ses boutons restent visibles) */
+@media (max-width:639px){
+  body:has(.veil) .bottom-bar{display:none}
+  .santa-teaser{display:none}
+}
+/* Popup d'un cadeau sur téléphone : une illustration n'a pas besoin de 220 px de haut */
+@media (max-width:700px){
+  .ph.gd-photo:not(:has(img)){height:170px}
+  .ph.gd-photo:not(:has(img)) > svg{width:84px;height:84px}
+}
+/* Déjà dans la barre d'onglets du bas : inutile de le répéter dans les menus sur téléphone */
+@media (max-width:639px){.hide-phone{display:none!important}}

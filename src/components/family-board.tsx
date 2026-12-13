@@ -62,6 +62,8 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
     try {
       const m = localStorage.getItem("hl-mode");
       if (m === "list" || m === "cards") setMode(m);
+      // Sur téléphone, sans choix enregistré : la liste, plus rapide à parcourir que de grandes cartes
+      else if (matchMedia("(max-width: 639px)").matches) setMode("list");
     } catch {}
   }, []);
   function pickMode(m: "cards" | "list") {

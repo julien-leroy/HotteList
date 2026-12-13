@@ -70,6 +70,7 @@ export function CommentBox({
         value={value}
         disabled={disabled}
         maxLength={1000}
+        placeholder="@prénom pour prévenir quelqu'un"
        
         role="combobox"
         aria-expanded={open}
@@ -126,9 +127,6 @@ export function CommentBox({
         </ul>
       )}
       </div>
-      <span className="text-xs text-gris-clair">
-        Astuce : tapez <strong>@</strong> et un prénom pour prévenir quelqu&apos;un par e-mail.
-      </span>
     </div>
   );
 }

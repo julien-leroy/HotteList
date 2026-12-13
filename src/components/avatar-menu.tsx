@@ -39,13 +39,13 @@ export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | nu
               <Link href="/profil#compte" style={{ color: "#8A1C26", fontWeight: 700 }}>Créer mon compte</Link>
             </Dropdown.Item>
           )}
-          <Dropdown.Item asChild className={item}>
+          <Dropdown.Item asChild className={`${item} hide-phone`}>
             <Link href="/profil" style={{ color: "#1F3A2C" }}>Mon profil</Link>
           </Dropdown.Item>
-          <Dropdown.Item asChild className={item}>
+          <Dropdown.Item asChild className={`${item} hide-phone`}>
             <Link href="/familles" style={{ color: "#1F3A2C" }}>Mes familles</Link>
           </Dropdown.Item>
-          <Dropdown.Item asChild className={item}>
+          <Dropdown.Item asChild className={`${item} hide-phone`}>
             <Link href="/courses" style={{ color: "#1F3A2C" }}>Ma hotte</Link>
           </Dropdown.Item>
           {user.verified && (

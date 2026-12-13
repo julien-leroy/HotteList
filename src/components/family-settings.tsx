@@ -62,7 +62,7 @@ export function FamilySettings({
       <Dialog.Trigger asChild>
         {full ? (
           <button className="btn b-light" style={{ minHeight: 40 }}>
-            <IconSettings /> {isAdmin ? "Réglages de la famille" : "Membres"}
+            <IconSettings /> {isAdmin ? <><span className="sm:hidden">Réglages</span><span className="hidden sm:inline">Réglages de la famille</span></> : "Membres"}
           </button>
         ) : (
           <button type="button" className="toolbar-edit" title="Modifier les membres">

@@ -187,7 +187,8 @@ export default async function FamilyPage({ params, searchParams }: Props) {
                 <IconStar className="text-or-clair" />
                 {over ? `${family.eventName} : terminé` : days === 0 ? `${family.eventName} : c'est le grand jour !` : `${family.eventName} · ${eventDay(family.eventDate)} · J-${days}`}
               </span>
-              <span className="text-[15px] hero-soft">· 
+              <span className="text-[15px] hero-soft">
+                <span className="hidden sm:inline">· </span>
                 {plural(family.memberships.length, "membre", "membres")} · {plural(wishCount, "souhait", "souhaits")}
               </span>
             </div>
@@ -198,12 +199,13 @@ export default async function FamilyPage({ params, searchParams }: Props) {
           <div className="flex min-w-0 flex-[0_1_440px] flex-col gap-2">
             {/* Famille toute neuve : le lien est dans l'encart « Invitez votre famille », pas en double ici */}
             {!isNew && (
-              <>
+              // Sur téléphone, « Partager l'invitation » suffit (partage natif) : on garde la place pour les listes
+              <div className="hidden flex-col gap-2 sm:flex">
                 <span className="text-sm font-medium hero-soft">Lien de la famille, à envoyer à tout le monde</span>
                 <CopyLink url={inviteUrl} />
-              </>
+              </div>
             )}
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-wrap gap-2 sm:justify-end">
               {!isNew && <ShareButton url={inviteUrl} familyName={family.name} />}
               {archivedCount > 0 && (
                 <Link className="btn b-light" href={`/f/${family.slug}/archives`} style={{ minHeight: 40 }}>
