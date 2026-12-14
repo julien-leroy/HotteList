@@ -53,6 +53,7 @@ export function NotificationMenu({ items, emailHref, tab = false }: { items: Ite
               {n.link ? (
                 <Link href={n.link} className="no-underline" style={{ color: "#1F3A2C" }}>
                   <Body n={n} />
+                  <span aria-hidden="true" className="ml-auto self-center pl-2 text-lg leading-none text-gris-clair">›</span>
                 </Link>
               ) : (
                 <div>
@@ -77,7 +78,8 @@ export function NotificationMenu({ items, emailHref, tab = false }: { items: Ite
 
 function Body({ n }: { n: Item }) {
   return (
-    <span className="flex flex-col gap-0.5">
+    <span className="relative flex min-w-0 flex-col gap-0.5 pl-3">
+      {n.unread && <span aria-label="Nouveau" className="absolute top-1.5 left-0 h-2 w-2 rounded-full bg-[#CF2B35]" />}
       <span className={`text-sm leading-snug ${n.unread ? "font-semibold" : ""}`}>{n.text}</span>
       <span className="text-xs text-gris-clair">{relativeDate(n.createdAt)}</span>
     </span>

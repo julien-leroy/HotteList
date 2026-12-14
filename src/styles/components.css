@@ -545,3 +545,7 @@ textarea.gf-desc { min-height: 96px; }
 }
 /* Déjà dans la barre d'onglets du bas : inutile de le répéter dans les menus sur téléphone */
 @media (max-width:639px){.hide-phone{display:none!important}}
+
+/* Commentaire mis en avant en arrivant depuis une notification */
+.flash{animation:hl-flash 2.2s ease-out}
+@keyframes hl-flash{0%,35%{background:#FFF1C2;box-shadow:0 0 0 8px #FFF1C2}100%{background:transparent;box-shadow:0 0 0 8px transparent}}

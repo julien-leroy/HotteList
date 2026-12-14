@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Logo } from "./brand";
 import { scriptCanRender, scriptWidthEm } from "@/lib/script-metrics";
 import { AvatarMenu } from "./avatar-menu";
@@ -7,7 +7,7 @@ import { NotificationBell } from "./notification-bell";
 import { InstallButton, InstallPrompt } from "./install-app";
 import type { CurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { BottomBar } from "./bottom-bar";
+import { BottomBar, FamiliesNavLink } from "./bottom-bar";
 
 const BULB_COLORS = ["#F2C65A", "#FF4A5C", "#5FB37C", "#6F8FD8", "#F2C65A", "#FF4A5C", "#5FB37C", "#E8823A"];
 
@@ -95,22 +95,20 @@ export async function FestiveHeader({
   const todo = await db.giftParticipant.count({
     where: { userId: user.id, status: "A_ACHETER", gift: { archivedAt: null, deletedAt: null, family: { memberships: { some: { userId: user.id } } } } },
   });
+  const navClass = "hidden px-1 py-2.5 text-[15px] font-semibold whitespace-nowrap no-underline sm:inline";
+  const navStyle = (on: boolean): CSSProperties => ({
+    color: "#FFF9EE",
+    textDecoration: on ? "underline" : "none",
+    textDecorationColor: "#FFCB2E",
+    textDecorationThickness: 2,
+    textUnderlineOffset: 7,
+  });
   const navLink = (href: string, label: string, key: string) => (
-    <Link
-      href={href}
-      aria-current={current === key ? "page" : undefined}
-      className="hidden px-1 py-2.5 text-[15px] font-semibold whitespace-nowrap no-underline sm:inline"
-      style={{
-        color: "#FFF9EE",
-        textDecoration: current === key ? "underline" : "none",
-        textDecorationColor: "#FFCB2E",
-        textDecorationThickness: 2,
-        textUnderlineOffset: 7,
-      }}
-    >
+    <Link href={href} aria-current={current === key ? "page" : undefined} className={navClass} style={navStyle(current === key)}>
       {label}
     </Link>
   );
+
   return (
     <section className={`hero hero-${tone} relative overflow-hidden`}>
       <Garland />
@@ -119,7 +117,7 @@ export async function FestiveHeader({
           <Logo size={24} tone={tone === "sapin" ? "pine" : "bordeaux"} hideWordOnMobile />
         </Link>
         <nav className="flex min-w-0 items-center gap-2.5 sm:gap-[18px]" aria-label="Navigation">
-          {navLink("/familles", "Mes familles", "familles")}
+          <FamiliesNavLink current={current} className={navClass} style={navStyle(current === "familles")} />
           {navLink("/courses", todo ? `Ma hotte · ${todo}` : "Ma hotte", "courses")}
           {navLink("/profil", "Mon profil", "profil")}
           <InstallButton />

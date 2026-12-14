@@ -45,7 +45,7 @@ export function SantaAside({
   const launch = () => run(() => drawSecretSanta(familyId), undefined, (r) => r.ok && r.message && toast(r.message));
 
   return (
-    <div className="santa-card">
+    <div className="santa-card" id="secret-santa" style={{ scrollMarginTop: 16 }}>
       <div className="santa-head">
         <span className="santa-ico"><IconGift size={20} stroke="#FFCB2E" /></span>
         <span className="santa-kicker">Secret Santa{drawnOn ? ` · tiré le ${drawnOn}` : ""}</span>

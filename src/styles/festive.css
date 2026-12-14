@@ -127,3 +127,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
+
+/* « ‹ Mes familles » en haut de la page d'une famille */
+.hero-back{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin:-4px 0 -2px -4px;padding:6px 10px 6px 4px;border-radius:999px;color:#FFE7A8;font:600 14px var(--font-sans);text-decoration:none}
+.hero-back:hover{background:rgba(255,255,255,.08);color:#FFF9EE}

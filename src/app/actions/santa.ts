@@ -50,7 +50,7 @@ async function draw(tx: Tx, familyId: string, adminId: string, budget: string | 
     data: ids.map((userId) => ({
       userId,
       text: `Secret Santa dans ${family.name} : cliquez sur « Découvrir » pour savoir à qui vous offrez un cadeau !`,
-      link: `/f/${family.slug}`,
+      link: `/f/${family.slug}#secret-santa`,
     })),
   });
   return { familyId, ids, again, budget, family };

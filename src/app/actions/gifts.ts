@@ -143,7 +143,9 @@ export async function deleteGift(giftId: string): Promise<ActionResult> {
     const others = gift.participants.map((p) => p.userId).filter((id) => id !== user.id);
     // Suppression « douce » : le bouton Annuler du toast peut la défaire.
     await db.gift.update({ where: { id: giftId }, data: { deletedAt: new Date() } });
-    await notify(others, deletedText(gift.title), "/courses");
+    // On amène sur la liste de la personne, dans cette famille : on voit ce qui reste à offrir
+    const fam = await db.family.findUnique({ where: { id: gift.familyId }, select: { slug: true } });
+    await notify(others, deletedText(gift.title), fam ? `/f/${fam.slug}#p-${gift.recipientId}` : "/courses");
     return done();
   } catch (e) {
     return fail(e);
@@ -321,7 +323,7 @@ export async function addComment(giftId: string, text: string): Promise<ActionRe
 
     const mentioned = mentionIds(stored).filter((id) => id !== user.id && id !== gift.recipientId);
     if (mentioned.length) {
-      await notify(mentioned, `${ctx.me} vous a mentionné sur « ${ctx.title} » pour ${ctx.who} : « ${short} »`, ctx.link);
+      await notify(mentioned, `${ctx.me} vous a mentionné sur « ${ctx.title} » pour ${ctx.who} : « ${short} »`, `${ctx.link}&voir=commentaires`);
       if (mailEnabled() && hit(`mention-mail:${user.id}`, 30, 60 * 60_000)) {
         const people = await db.user.findMany({
           where: { id: { in: mentioned }, emailVerifiedAt: { not: null }, emailMentions: true, managedById: null },
@@ -352,7 +354,7 @@ export async function addComment(giftId: string, text: string): Promise<ActionRe
     to.delete(user.id);
     to.delete(ctx.recipientId);
     for (const id of mentioned) to.delete(id);
-    await notify([...to], `${ctx.me} a commenté « ${ctx.title} » pour ${ctx.who} : « ${short} »`, ctx.link);
+    await notify([...to], `${ctx.me} a commenté « ${ctx.title} » pour ${ctx.who} : « ${short} »`, `${ctx.link}&voir=commentaires`);
     return done();
   } catch (e) {
     return fail(e);
@@ -446,9 +448,11 @@ export async function moveWish(giftId: string, toFamilyId: string, orderedIds?: 
       `${who} a déplacé « ${gift.title} » vers la famille ${target.name}. Votre réservation suit le souhait.`,
       `/f/${target.slug}?cadeau=${gift.id}`,
     );
+    const from = await db.family.findUnique({ where: { id: gift.familyId }, select: { slug: true } });
     await notify(
       dropped,
       `${who} a retiré « ${gift.title} » de sa liste dans votre famille. Votre réservation a été annulée.`,
+      from ? `/f/${from.slug}#p-${gift.recipientId}` : undefined,
     );
     return done();
   } catch (e) {

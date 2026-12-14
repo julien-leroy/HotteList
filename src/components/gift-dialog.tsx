@@ -35,6 +35,7 @@ export function GiftDialog({
   const s = gift.secret;
 
   useEffect(() => setEditing(false), [gift.id]);
+  useScrollToComments(!!s);
 
   const forLabel = ownerIsMe ? "Dans votre liste" : `Pour ${owner.firstName}`;
 
@@ -190,7 +191,7 @@ export function GiftDialog({
 
             {/* COMMENTAIRES */}
             {s && (
-              <div className="flex flex-col gap-4 px-7 pt-6 pb-7" style={{ borderTop: "2px dotted #D9A93E", background: "#FFFAF0" }}>
+              <div id="gd-commentaires" className="flex flex-col gap-4 px-7 pt-6 pb-7" style={{ borderTop: "2px dotted #D9A93E", background: "#FFFAF0" }}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-display m-0 flex items-center gap-2 text-[22px] font-bold">
                     <IconComment size={20} style={{ color: "#CF2B35" }} />
@@ -205,8 +206,8 @@ export function GiftDialog({
                   <p className="m-0 text-sm text-gris">Pas encore de commentaire.</p>
                 )}
                 <div className="flex flex-col gap-3">
-                  {s.comments.map((c) => (
-                    <div key={c.id} className="flex items-start gap-3">
+                  {s.comments.map((c, i) => (
+                    <div key={c.id} className={`flex items-start gap-3${i === s.comments.length - 1 ? " gd-last-comment" : ""}`}>
                       <Avatar person={c.author} size={36} bare />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 border border-[#EADBB8] bg-papier px-3.5 py-2.5" style={{ borderRadius: "4px 14px 14px 14px" }}>
                         <span className="flex items-center justify-between gap-2 text-[13px]">
@@ -246,4 +247,20 @@ export function GiftDialog({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+/** Arrivée depuis une notification de commentaire (?voir=commentaires) : on descend aux commentaires et le dernier clignote doucement. */
+export function useScrollToComments(ready: boolean) {
+  useEffect(() => {
+    if (!ready || new URLSearchParams(location.search).get("voir") !== "commentaires") return;
+    const t = setTimeout(() => {
+      document.getElementById("gd-commentaires")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const last = document.querySelector<HTMLElement>(".gd-last-comment");
+      if (last) {
+        last.classList.add("flash");
+        setTimeout(() => last.classList.remove("flash"), 2200);
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [ready]);
 }

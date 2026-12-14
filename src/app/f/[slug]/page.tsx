@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser, isVerified } from "@/lib/auth";
 import { claimableMembers, loadVisibleGifts, personSelect } from "@/lib/queries";
 import { FestiveHeader, HeroTitle } from "@/components/festive";
-import { IconStar } from "@/components/icons";
+import { IconChevronLeft, IconStar } from "@/components/icons";
 import { CopyLink } from "@/components/copy-link";
 import { FamilyBoard, type Section } from "@/components/family-board";
 import { FamilySettings } from "@/components/family-settings";
@@ -182,6 +182,9 @@ export default async function FamilyPage({ params, searchParams }: Props) {
       <FestiveHeader user={user} current="familles" tone="bordeaux" compact>
         <div className="flex flex-wrap items-end justify-between gap-7 pb-0">
           <div className="flex min-w-0 flex-col gap-3">
+            <Link href="/familles" className="hero-back">
+              <IconChevronLeft size={16} /> Mes familles
+            </Link>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-ivoire">
                 <IconStar className="text-or-clair" />
