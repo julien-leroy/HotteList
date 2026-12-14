@@ -154,7 +154,7 @@ export function InstallPrompt() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons/icon-192.png" alt="" width={48} height={48} style={{ borderRadius: 12, flex: "none" }} />
+                <img src="/icons/hotte-192.png" alt="" width={48} height={48} style={{ borderRadius: 12, flex: "none" }} />
                 <Dialog.Title className="font-display m-0 text-[22px] font-bold leading-tight">
                   {p.mobile ? "HotteList sur votre téléphone" : "Gardez HotteList sous la main"}
                 </Dialog.Title>

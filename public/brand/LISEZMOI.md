@@ -9,7 +9,7 @@
 | `hottelist-logo-blanc.png` / `.svg` | Sans fond, version pour fond sombre (« Hotte » crème, « List » or, hotte aux couleurs inversées : sac sapin, lien rouge vif) |
 
 L'icône est la hotte : sac de toile rouge, cadeau doré dessiné dessus avec une ombre floue, lien vert noué d'un rond doré.
-Sur fond bordeaux, la hotte passe en couleurs inversées : sac sapin `#2A6B4B`, plis `#1A4A33`, lien rouge vif `#FF4A55` (cadeau et nœud restent dorés). Sur crème et sapin, la hotte classique. Les petites icônes (favicon, icônes d'application, notifications) : le cadeau sur un carré bordeaux.
+Sur fond bordeaux, la hotte passe en couleurs inversées : sac sapin `#2A6B4B`, plis `#1A4A33`, lien rouge vif `#FF4A55` (cadeau et nœud restent dorés). Sur crème et sapin, la hotte classique. Favicon (onglet du navigateur) : le cadeau sur un carré bordeaux. Icônes d'application (écran d'accueil du téléphone, `public/icons/hotte-*.png`, `src/app/apple-icon.png`) : la hotte rouge sur fond crème.
 
 Les SVG sont vectoriels : le texte est converti en tracés, ils s'affichent à l'identique partout et s'agrandissent sans perte.
 Polices : Damion (« Hotte », licence libre OFL), Fraunces italique 650 (« List »), Merienda (phrase).

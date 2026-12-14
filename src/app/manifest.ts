@@ -13,9 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#7E1621",
     lang: "fr",
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/hotte-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/hotte-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/hotte-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     // « Partager » depuis une autre appli (Android, appli installée) : ouvre /partager avec le lien
     share_target: {
