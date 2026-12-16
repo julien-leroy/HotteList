@@ -7,7 +7,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCorners,
   pointerWithin,
@@ -68,8 +68,10 @@ export function ProfileBoard({ person, isSelf, columns }: Props) {
   }, []);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
+    // Souris : on glisse dès 6 px. Doigt : appui long (350 ms sans bouger) n'importe où sur la carte,
+    // sinon le geste reste un simple défilement de la page.
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 350, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
@@ -105,6 +107,7 @@ export function ProfileBoard({ person, isSelf, columns }: Props) {
 
   function onStart(e: DragStartEvent) {
     setActiveId(String(e.active.id));
+    navigator.vibrate?.(15); // l'appui long a pris : petit retour au doigt
   }
   function onOver(e: DragOverEvent) {
     setOverCol(e.over ? colOf(String(e.over.id)) : null);
@@ -343,13 +346,15 @@ function FamilyTab({
 function SortableItem({ gift, family, others, isSelf }: { gift: VisibleGift; family: Column["family"]; others: Column["family"][]; isSelf: boolean }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: gift.id });
   const { pending, run } = useAction();
+  // Souris et doigt : toute la carte ; clavier : la poignée seule (sinon Entrée sur « ⋯ » lancerait un déplacement)
+  const { onKeyDown, ...pointer } = (listeners ?? {}) as Record<string, (e: unknown) => void>;
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "item dragging" : undefined}>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "item dragging" : "drag-card"} {...pointer}>
       <ItemBody
         gift={gift}
         isSelf={isSelf}
         handle={
-          <button ref={setActivatorNodeRef} className="handle" type="button" aria-label={`Déplacer « ${gift.title} »`} {...attributes} {...listeners}>
+          <button ref={setActivatorNodeRef} className="handle" type="button" aria-label={`Déplacer « ${gift.title} »`} {...attributes} onKeyDown={onKeyDown}>
             <IconGrip />
           </button>
         }

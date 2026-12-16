@@ -204,7 +204,7 @@ Droits d'écriture vérifiés côté serveur, dans chaque action :
 ## 9. Profil : déplacer ou copier un souhait
 
 - Page `/profil` : une colonne par famille, plus un sélecteur pour les comptes que je gère (`/profil?pour=ID`).
-- **Glisser** une carte (par sa poignée) vers une autre famille la **déplace**. **Maintenir Alt / Option** pendant le glisser, ou utiliser le menu « ⋯ → Copier vers… », la **copie**. Le menu propose aussi « Déplacer vers… » (accessible sans souris).
+- **Glisser** une carte vers une autre famille la **déplace** : à la souris, on l'attrape n'importe où (dès 6 px) ; **au doigt, appui long** (350 ms, petite vibration) n'importe où sur la carte, sinon le geste fait simplement défiler la page (`MouseSensor` + `TouchSensor` de dnd-kit, cartes en `touch-action: manipulation`). Au clavier, par la poignée. **Maintenir Alt / Option** pendant le glisser, ou utiliser le menu « ⋯ → Copier vers… », la **copie**. Le menu propose aussi « Déplacer vers… » (accessible sans souris).
 - **Copier** crée un souhait indépendant, sans réservation ni commentaire.
 - **Déplacer** ne révèle rien : toujours autorisé, sans avertissement. Le souhait part avec ses réservations et commentaires ; ceux qui l'avaient réservé reçoivent une **notification** (cloche dans l'en-tête). Si l'un d'eux n'est pas membre de la famille d'arrivée, il ne pourrait plus voir le souhait : sa participation est libérée et sa notification le lui dit.
 - L'ordre dans une colonne se change aussi par glisser-déposer.

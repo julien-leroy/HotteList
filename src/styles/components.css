@@ -68,7 +68,7 @@ textarea.input{padding:12px 14px;min-height:84px;resize:vertical;line-height:1.5
 /* Profil : colonnes et glisser-déposer */
 .col{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--color-papier);border:1px solid var(--color-sable);border-radius:22px;min-height:180px;transition:border-color .15s,background-color .15s}
 .col.over{border:2px dashed var(--color-rouge);background:#FFF4E0}
-.item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--color-ivoire);border:1px solid var(--color-sable);border-radius:14px;touch-action:none}
+.item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--color-ivoire);border:1px solid var(--color-sable);border-radius:14px;touch-action:manipulation}
 .item.dragging{opacity:.4}
 .item.overlay{max-width:520px;box-shadow:0 18px 40px -18px rgba(90,20,25,.6);border-color:var(--color-rouge);cursor:grabbing}
 .handle{display:flex;align-items:center;justify-content:center;width:28px;height:44px;flex:none;border:0;background:none;cursor:grab;border-radius:8px;color:#B7A985}
@@ -549,3 +549,7 @@ textarea.gf-desc { min-height: 96px; }
 /* Commentaire mis en avant en arrivant depuis une notification */
 .flash{animation:hl-flash 2.2s ease-out}
 @keyframes hl-flash{0%,35%{background:#FFF1C2;box-shadow:0 0 0 8px #FFF1C2}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+
+/* « Ma liste » : on fait défiler la page au doigt sur les cartes ; un appui long les déplace.
+   Pas de menu « copier / partager » du téléphone ni de sélection de texte pendant l'appui long. */
+.drag-card .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
