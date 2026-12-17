@@ -111,7 +111,7 @@ export function GuestEntry({ familyId, familyName, slug, claimable }: { familyId
       </form>
 
       <p className="m-0 text-center text-sm text-gris">
-        <Link href={`/?next=${encodeURIComponent(next)}`}>Se connecter à HotteList</Link>
+        <Link href={`/connexion?next=${encodeURIComponent(next)}`}>Se connecter à HotteList</Link>
       </p>
     </div>
   );

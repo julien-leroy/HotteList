@@ -119,7 +119,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 export async function requireUser(next?: string) {
   const user = await getCurrentUser();
-  if (!user) redirect(next ? `/?next=${encodeURIComponent(next)}` : "/");
+  if (!user) redirect(next ? `/connexion?next=${encodeURIComponent(next)}` : "/connexion");
   return user;
 }
 

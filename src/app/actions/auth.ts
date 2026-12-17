@@ -118,7 +118,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 
 export async function logout() {
   await destroySession();
-  redirect("/");
+  redirect("/connexion");
 }
 
 export async function resetPasswordWithToken(_: FormState, formData: FormData): Promise<FormState> {

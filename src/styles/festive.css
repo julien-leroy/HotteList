@@ -89,14 +89,6 @@
   background: var(--color-papier); border: 1px solid var(--color-sable); border-radius: 22px;
   padding: 26px 24px; box-shadow: 0 24px 50px -34px rgba(90, 20, 25, .45);
 }
-.auth-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--color-sable-pale); }
-.auth-switch a {
-  display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 999px;
-  font: 600 14px var(--font-sans); color: var(--color-gris); text-decoration: none;
-}
-.auth-switch a:hover { color: var(--color-encre); }
-.auth-switch a[aria-current="page"] { background: var(--color-papier); color: var(--color-encre); box-shadow: 0 1px 3px rgba(60, 30, 10, .15); }
-
 /* Les trois promesses du site */
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .steps li { display: flex; gap: 14px; align-items: flex-start; }

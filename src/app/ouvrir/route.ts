@@ -11,7 +11,7 @@ const go = (path: string) => new Response(null, { status: 307, headers: { Locati
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return go("/");
+  if (!user) return go("/connexion");
   const last = (await cookies()).get("hl-derniere-famille")?.value;
   const fams = await db.membership.findMany({ where: { userId: user.id }, select: { family: { select: { slug: true } } } });
   if (last && fams.some((m) => m.family.slug === last)) return go(`/f/${encodeURIComponent(last)}`);

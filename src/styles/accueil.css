@@ -1,0 +1,144 @@
+/* ---------- Page d'accueil publique et pages de connexion (décor de neige) ----------
+   Préfixe ac- : page d'accueil ; snow- : connexion, inscription, codes, mots de passe. */
+.accueil { --ciel: #dfebe6; overflow: clip; background: #fff; color: var(--color-encre); }
+.accueil h1, .accueil h2, .snow-card h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-synthesis: none; letter-spacing: -.01em; text-wrap: balance; }
+.accueil h2 { font-size: clamp(32px, 3.9vw, 52px); line-height: 1.15; }
+.accueil p { margin: 0; }
+.ac-wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+.ac-section { padding: clamp(72px, 8vw, 120px) 24px; }
+.ac-white { background: #fff; }
+.ac-cream { background: var(--color-creme); }
+.ac-cta { min-height: 56px; padding: 0 30px; font-size: 17px; box-shadow: 0 3px 0 var(--color-rouge-texte); }
+.ac-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-rouge-texte); }
+.ac-tile { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ac-pill { flex: none; padding: 9px 14px; border-radius: 999px; font: 700 13.5px/1.2 var(--font-sans); text-align: center; }
+.ac-pill-gold { background: #f6e7c1; color: #5c4214; }
+.ac-pill-red { background: #f6dcdd; color: #7e1621; }
+.ac-pill-green { background: #dcede2; color: #14492f; }
+
+/* Flocons */
+.ac-snow { position: absolute; inset: 0; pointer-events: none; }
+.ac-snow i { position: absolute; border-radius: 50%; background: #fff; animation: ac-flake 9s ease-in-out infinite; }
+@keyframes ac-flake { 50% { transform: translate(10px, 26px); } }
+
+/* Haut de page */
+.ac-hero { position: relative; display: flex; flex-direction: column; overflow: hidden; min-height: clamp(710px, 62.5vw, 900px); background: var(--ciel); }
+@media (min-width: 900px) { .ac-hero { min-height: clamp(660px, 100svh, 900px); } }
+.ac-nav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 1200px; box-sizing: border-box; margin: 0 auto; padding: 20px 24px; }
+.ac-login { color: var(--color-encre); border-color: rgba(31, 58, 44, .4); font-size: 15px; }
+.ac-login:hover { background: rgba(255, 255, 255, .6); border-color: var(--color-encre); color: var(--color-encre); }
+.ac-intro { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; max-width: 980px; box-sizing: border-box; margin: 0 auto; padding: clamp(24px, min(4vw, 6vh), 60px) 24px 0; text-align: center; }
+.accueil h1 { font-size: clamp(38px, min(6.2vw, 10.5vh), 86px); line-height: 1.1; }
+.accueil h1 span { color: var(--color-rouge); }
+.ac-intro p { max-width: 560px; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.5; color: #34503f; text-wrap: balance; }
+.ac-intro small { font-size: 14px; color: #3f5a4a; }
+.ac-back { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ac-back a { border-color: transparent; background: #fff; color: var(--color-encre); }
+.ac-back a:hover { border-color: var(--color-encre); }
+
+@media (max-width: 359px) { .ac-nav { padding: 16px; gap: 8px; } .ac-login { padding: 0 12px; font-size: 14px; } }
+
+/* La famille dans la neige */
+.ac-scene { position: relative; flex: none; height: clamp(150px, 16vw, 236px); margin-top: auto; padding-top: clamp(96px, 9vw, 132px); box-sizing: content-box; }
+.ac-scene svg { position: absolute; left: 0; width: 100%; display: block; }
+.ac-ridge { bottom: 52px; height: max(120px, 12vw); fill: #a9c8b8; }
+.ac-hill { bottom: 0; height: clamp(108px, 11.5vw, 170px); fill: #f3f8f5; }
+.ac-front { z-index: 2; bottom: -1px; height: clamp(52px, 6vw, 92px); fill: #fff; }
+.ac-cast { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(36px, 3vw, 46px); display: flex; justify-content: center; align-items: flex-end; }
+.ac-who { position: relative; flex: none; margin: 0 clamp(-12px, -.8vw, -4px); transform: translateY(var(--y)); animation: ac-rise .7s cubic-bezier(.2, 1.3, .4, 1) var(--d) backwards; }
+.ac-who img { display: block; width: calc(clamp(84px, 10.4vw, 150px) * var(--s)); height: auto; object-fit: contain; object-position: 50% 100%; }
+@keyframes ac-rise { from { transform: translateY(110%); } }
+.ac-bubble { position: absolute; left: 50%; bottom: calc(100% + 12px); display: flex; align-items: center; justify-content: center; width: clamp(54px, 5.4vw, 76px); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 14px 30px -18px rgba(31, 58, 44, .55); transform: translateX(-50%); animation: ac-bob 4.5s ease-in-out infinite; }
+.ac-bubble::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: -5px; width: 12px; height: 12px; border-radius: 2px; background: #fff; transform: rotate(45deg); }
+.accueil .ac-bubble svg { position: static; width: 46%; height: auto; }
+@keyframes ac-bob { 50% { transform: translate(-50%, -7px); } }
+
+/* Deux regards sur la même liste */
+.ac-secret { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(40px, 6vw, 96px); }
+.ac-secret-text { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.ac-secret-text > p, .ac-santa p { font-size: 18px; line-height: 1.55; color: #4b5b50; }
+.ac-choices { display: flex; flex-wrap: wrap; gap: 12px; }
+.ac-choices button { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 4px 22px 4px 8px; border: 2px solid var(--color-sable); border-radius: 999px; background: #fff; font: 600 16px var(--font-sans); color: var(--color-encre); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.ac-choices button:hover { border-color: var(--color-lien); }
+.ac-choices button[aria-pressed="true"] { border-color: var(--color-encre); background: var(--color-sapin-pale); }
+.ac-choices button:focus-visible, .ac-draw:focus-visible { outline: 3px solid var(--color-lien); outline-offset: 3px; }
+.ac-choices img, .ac-list-head img, .ac-chat img { object-fit: contain; object-position: 50% 100%; }
+.ac-list { flex: 1 1 min(400px, 100%); min-width: 0; box-sizing: border-box; padding: clamp(20px, 2.6vw, 34px); border-radius: 28px; background: #fbf7ec; }
+.ac-list-head { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; }
+.ac-list-head strong { display: block; font: 400 40px/1.1 var(--font-script); color: var(--color-rouge); }
+.ac-list-head span { font-size: 14px; color: var(--color-gris); }
+.ac-list ul { margin: 0; padding: 0; list-style: none; }
+.ac-list li { display: flex; align-items: center; gap: 14px; min-height: 80px; border-top: 1px solid #e9dfc8; }
+.ac-gift { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ac-gift b { font-size: 16px; font-weight: 600; }
+.ac-gift em, .ac-found em { font-size: 14px; font-style: normal; font-weight: 700; color: #5c4214; }
+.ac-pop { animation: ac-pop .28s cubic-bezier(.2, 1.5, .5, 1); }
+@keyframes ac-pop { from { transform: scale(.6); opacity: 0; } }
+
+/* Trois étapes */
+.ac-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 40px 32px; margin: clamp(36px, 4vw, 60px) 0 0; padding: 0; list-style: none; }
+.ac-steps h3 { margin: 24px 0 8px; font: 700 21px/1.3 var(--font-sans); }
+.ac-steps p { font-size: 16px; line-height: 1.55; color: #4b5b50; }
+.ac-pic { display: flex; align-items: center; justify-content: center; height: 210px; box-sizing: border-box; padding: 20px; border-radius: 28px; background: var(--color-papier); }
+.ac-paste { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 270px; }
+.ac-url { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #d8c9a8; border-radius: 12px; background: #fff; font-size: 14px; color: var(--color-gris); white-space: nowrap; overflow: hidden; }
+.ac-found { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 14px 30px -20px rgba(90, 20, 25, .5); }
+.ac-found > span:last-child { display: flex; flex-direction: column; gap: 3px; font-size: 15px; }
+.ac-chat { display: flex; align-items: flex-end; gap: 8px; width: 100%; max-width: 270px; }
+.ac-chat > span { flex: 1; padding: 14px 16px; border-radius: 20px 20px 4px 20px; background: #dcede2; font-size: 15px; line-height: 1.45; }
+.ac-chat u { font-weight: 650; color: var(--color-sapin-texte); white-space: nowrap; }
+.ac-taken { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ac-taken-tile { position: relative; }
+.ac-taken-tile i { position: absolute; right: -12px; bottom: -8px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 4px solid var(--color-papier); border-radius: 50%; background: #1e6b47; color: #fff; }
+
+/* Secret Santa à essayer */
+.ac-santa-zone { padding: 0 24px clamp(72px, 8vw, 120px); }
+.ac-santa { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; max-width: 1128px; box-sizing: border-box; margin: 0 auto; padding: clamp(36px, 5vw, 72px); border-radius: 36px; background: var(--color-bordeaux); color: var(--color-ivoire); }
+.ac-santa-text { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.ac-santa p { max-width: 420px; color: #f6dcdd; }
+.ac-draw { min-height: 52px; padding: 0 26px; border: 0; background: var(--color-or-clair); color: var(--color-bordeaux-fonce); font-size: 16px; font-weight: 700; }
+.ac-draw:hover { background: #ffd95c; }
+.ac-draw:focus-visible { outline-color: var(--color-ivoire); }
+.ac-drawn { flex: 1 1 240px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 16px; color: #f6dcdd; }
+.ac-drawn strong { font: 400 60px/1.05 var(--font-script); color: var(--color-or-clair); }
+.ac-face { display: flex; align-items: flex-end; justify-content: center; width: 210px; height: 210px; border-radius: 50%; overflow: hidden; background: var(--color-or-clair); }
+.ac-face img { width: 180px; height: 180px; object-fit: contain; object-position: 50% 100%; }
+
+/* Dernier appel : la grande hotte, la nuit */
+.ac-end { --hero-ridge: #143826; position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; overflow: hidden; padding: clamp(110px, 10vw, 140px) 24px 0; background: var(--color-sapin); color: var(--color-ivoire); text-align: center; }
+.ac-garland { position: absolute; inset: 0 0 auto; }
+.accueil .ac-end h2 { font-size: clamp(38px, 5vw, 68px); }
+.ac-end > p { font-size: 15px; color: #d5e5d8; }
+.ac-end .treeline-wave { display: none; }
+.ac-hotte { position: relative; z-index: 1; display: flex; justify-content: center; width: 100%; max-width: 860px; height: 310px; margin-top: 36px; }
+.ac-hotte > svg { width: 340px; height: 340px; }
+.ac-hotte i { position: absolute; display: block; margin-left: -42px; transform: rotate(var(--r)); animation: ac-fly 5s ease-in-out infinite; }
+.ac-hotte .ac-tile { box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .55); }
+@keyframes ac-fly { 50% { transform: translateY(-12px) rotate(calc(var(--r) * .6)); } }
+.ac-hotte .f1 { left: 13%; top: 38%; --r: -12deg; } .ac-hotte .f2 { left: 24%; top: 2%; --r: 9deg; animation-delay: -1.2s; }
+.ac-hotte .f3 { left: 31%; top: 46%; --r: -14deg; animation-delay: -2.1s; } .ac-hotte .f4 { left: 72%; top: 44%; --r: 12deg; animation-delay: -3s; }
+.ac-hotte .f5 { left: 78%; top: 0; --r: -8deg; animation-delay: -3.8s; } .ac-hotte .f6 { left: 88%; top: 36%; --r: 12deg; animation-delay: -4.4s; }
+@media (max-width: 719px) {
+  .ac-hotte { height: 236px; }
+  .ac-hotte > svg { width: 250px; height: 250px; }
+  .ac-hotte .f1, .ac-hotte .f6 { display: none; }
+  .ac-hotte .f2 { left: 10%; } .ac-hotte .f5 { left: 93%; } .ac-hotte .f3 { left: 11%; top: 50%; } .ac-hotte .f4 { left: 93%; top: 50%; }
+}
+
+/* Connexion et cie : une carte dans la neige */
+.snow { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: clip; background: #dfebe6; color: var(--color-encre); }
+.snow > header { position: relative; z-index: 2; display: flex; justify-content: center; padding: 20px 24px; }
+.snow > main { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; padding: clamp(8px, 4vh, 44px) 16px 150px; }
+.snow-heads { display: flex; align-items: flex-end; margin-bottom: -6px; }
+.snow-heads img { width: 92px; height: 92px; margin: 0 -5px; object-fit: contain; object-position: 50% 100%; }
+.snow-heads img:nth-child(2) { width: 82px; height: 82px; }
+.snow-card { position: relative; width: 100%; max-width: 440px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 32px clamp(20px, 6vw, 32px); border-radius: 28px; background: #fff; box-shadow: 0 40px 70px -50px rgba(31, 58, 44, .7); }
+.snow-card h1 { font-size: 31px; line-height: 1.2; }
+.snow-card .lead { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--color-gris); }
+.snow-foot { margin: 22px 0 0; max-width: 440px; font-size: 15px; line-height: 1.5; text-align: center; }
+.snow-foot a { font-weight: 650; }
+.snow-ground { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; fill: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-snow i, .ac-who, .ac-bubble, .ac-pop, .ac-hotte i { animation: none; }
+}

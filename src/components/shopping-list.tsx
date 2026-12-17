@@ -35,7 +35,7 @@ function write(key: string, value: unknown) {
 /** Session terminée (déconnecté ailleurs) : on efface et on renvoie vers la connexion. */
 function gone() {
   forgetOfflineCourses();
-  location.replace("/?next=%2Fcourses");
+  location.replace("/connexion?next=%2Fcourses");
 }
 
 /** Ma part : prix entier seul, divisé par le nombre de participants à plusieurs. */

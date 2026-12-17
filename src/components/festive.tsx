@@ -205,23 +205,8 @@ export function HowItWorks({ onLight = false }: { onLight?: boolean }) {
   );
 }
 
-/** Présentation du site, sur le fond coloré des pages d'accueil. */
-export function WelcomeAside({ title = "Les listes de Noël de toute la famille" }: { title?: string }) {
-  return (
-    <>
-      <h1 className="hero-title-sober" style={{ fontSize: "clamp(34px, 4.2vw, 56px)", maxWidth: 600 }}>{title}</h1>
-      <p className="hero-kicker auth-desktop-only" style={{ fontSize: 17, maxWidth: 520 }}>
-        Fini les cadeaux en double et les listes qui circulent par message : tout le monde au même endroit, sans gâcher la surprise.
-      </p>
-      <div className="auth-desktop-only" style={{ maxWidth: 520 }}>
-        <HowItWorks />
-      </div>
-    </>
-  );
-}
-
 /**
- * Mise en page des écrans sans session (accueil, inscription, invitation, mot de passe…) :
+ * Mise en page de l'invitation et de « Créer mon compte » (connexion et inscription : SnowLayout) :
  * à gauche la présentation sur fond sapin (bordeaux pour une invitation), à droite le formulaire. Sur téléphone, le fond coloré
  * passe en haut, en plus court, et le formulaire suit directement.
  */

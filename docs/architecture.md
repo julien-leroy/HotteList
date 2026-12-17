@@ -1,6 +1,6 @@
 # HotteList — architecture technique (version simplifiée)
 
-_Document de référence. Dernière mise à jour : 17 décembre 2026 (page famille allégée, voir § 18) ; 8 décembre 2026 (Ma hotte : liste à cocher hors ligne, barre d’onglets sur téléphone, ouverture sur la dernière famille) ; 23 novembre 2026 (lecture des liens site par site, illustrations par catégorie, nouveau formulaire d'ajout ; avatars illustrés, mode discret des idées ; 21 novembre : entrée dans une famille sans compte ni mot de passe, comptes non vérifiés gardés un an sur l'appareil ; avant : barre de la famille allégée, plus de défilement horizontal sur téléphone ; cartes avec description, ajout sur téléphone, Secret Santa lancé depuis l'encart ; titres en Damion, favicon, montagnes en entier, ordre des listes, bouton de téléchargement ; avant : export PDF / Excel, Secret Santa)._
+_Document de référence. Dernière mise à jour : 17 décembre 2026 (page d'accueil publique, voir § 19 ; page famille allégée, voir § 18) ; 8 décembre 2026 (Ma hotte : liste à cocher hors ligne, barre d’onglets sur téléphone, ouverture sur la dernière famille) ; 23 novembre 2026 (lecture des liens site par site, illustrations par catégorie, nouveau formulaire d'ajout ; avatars illustrés, mode discret des idées ; 21 novembre : entrée dans une famille sans compte ni mot de passe, comptes non vérifiés gardés un an sur l'appareil ; avant : barre de la famille allégée, plus de défilement horizontal sur téléphone ; cartes avec description, ajout sur téléphone, Secret Santa lancé depuis l'encart ; titres en Damion, favicon, montagnes en entier, ordre des listes, bouton de téléchargement ; avant : export PDF / Excel, Secret Santa)._
 _Développement lancé le 9 novembre 2026. Ajout de souhait et d'idée en popup depuis la v1.1. Code : https://github.com/julien-leroy/HotteList_
 
 ## 1. Décisions prises
@@ -213,7 +213,8 @@ Droits d'écriture vérifiés côté serveur, dans chaque action :
 
 | Route | Contenu |
 |---|---|
-| `/` | Accueil et connexion |
+| `/` | Page d'accueil publique (connecté : Mes familles). Les anciens liens `/?next=` et `/?email=` mènent à `/connexion` |
+| `/connexion` | Connexion |
 | `/inscription` | Création de compte |
 | `/creer-mon-compte` | Un invité crée son compte (`?next=`, `?pour=notifications`) |
 | `/familles` | Mes familles, création d'une famille |
@@ -291,3 +292,12 @@ Seulement : souhait ou idée créés, famille créée, arrivée dans une famille
 - **Onglet « Ma liste » d'un invité** : bon dès la première visite, allumé quand sa liste est à l'écran.
 - **Mon profil** : explications dans l'info-bulle de « Mes souhaits ».
 - **Avatar de l'en-tête** : si son fond est de la couleur de l'en-tête, teinte plus claire (sans contour).
+
+## 19. Page d'accueil publique (17 décembre 2026)
+
+- **`/` présente le site** avant de demander quoi que ce soit ; la connexion a sa page, `/connexion`. Un seul bouton principal, « Créer ma famille » (→ `/inscription`). Un lien de famille n'y passe jamais ; un utilisateur connecté va droit à ses familles ; l'appli installée sans session ouvre `/connexion`.
+- **Dans l'ordre** : la famille dans la neige (10 personnages de `public/avatars`, une envie dans une bulle) ; « Sophie ne se doute de rien » (la même liste vue par elle ou par les autres, à essayer) ; trois étapes ; un Secret Santa à essayer ; « On s'y met ? » avec la grande hotte.
+- **Déjà venu sur cet appareil** (`hl-familles`) : bouton « Revenir dans … » sous le bouton principal.
+- **Connexion, inscription, code par e-mail, mot de passe** : une seule carte dans la neige (`SnowLayout`), sans onglets ni panneau de présentation. L'invitation d'une famille et « Créer mon compte » d'un invité gardent leur mise en page (`AuthLayout`).
+- **Code** : `src/app/page.tsx`, `src/components/accueil/`, `src/styles/accueil.css`. Ciel `#DFEBE6`, neige blanche, le reste vient de `tokens.css`. Animations coupées si l'appareil demande moins de mouvement. Aucune image ni police en plus.
+- Le site reste **invisible des moteurs de recherche** (`robots: noindex`, `src/app/layout.tsx`).

@@ -29,6 +29,20 @@ export function RememberFamily({ slug, name }: Fam) {
   return null;
 }
 
+/** Page d'accueil : déjà venu sur cet appareil, on rouvre sa famille d'un geste. */
+export function BackToFamily() {
+  const [fams, setFams] = useState<Fam[]>([]);
+  useEffect(() => setFams(read().slice(0, 2)), []);
+  if (fams.length === 0) return null;
+  return (
+    <div className="ac-back">
+      {fams.map((f) => (
+        <Link key={f.slug} href={`/f/${f.slug}`} className="btn">Revenir dans {f.name}</Link>
+      ))}
+    </div>
+  );
+}
+
 /** Sur la page de connexion : « Retrouver ma place dans … ». */
 export function RecentFamilies() {
   const [fams, setFams] = useState<Fam[]>([]);

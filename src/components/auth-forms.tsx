@@ -129,7 +129,7 @@ export function SignupForm({
       <ErrorLine state={state} />
       {state?.exists && (
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
-          <Link href={withParams("/", { next, email: state.email })}>Se connecter</Link>
+          <Link href={withParams("/connexion", { next, email: state.email })}>Se connecter</Link>
           <Link href={withParams("/mot-de-passe-oublie", { email: state.email })}>Mot de passe oublié ?</Link>
         </div>
       )}
@@ -137,7 +137,7 @@ export function SignupForm({
         {pending ? (mail ? "Envoi du code…" : "Création…") : mail ? "Recevoir mon code" : submitLabel}
       </button>
       <p className="m-0 text-center text-sm text-gris">
-        Déjà un compte ? <Link href={withParams("/", { next, email })}>Se connecter</Link>
+        Déjà un compte ? <Link href={withParams("/connexion", { next, email })}>Se connecter</Link>
       </p>
     </form>
   );

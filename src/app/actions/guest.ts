@@ -178,7 +178,7 @@ export async function switchToLogin(email: string, next?: string) {
   const n = safeNext(next);
   if (n) q.set("next", n);
   if (email) q.set("email", email);
-  redirect(`/?${q.toString()}`);
+  redirect(`/connexion?${q.toString()}`);
 }
 
 /**
@@ -194,5 +194,5 @@ export async function switchProfile() {
     select: { family: { select: { slug: true } } },
   });
   await destroySession();
-  redirect(last ? `/f/${last.family.slug}` : "/");
+  redirect(last ? `/f/${last.family.slug}` : "/connexion");
 }

@@ -80,7 +80,7 @@ export function CodeFlow({ mode, next, initialEmail = "" }: { mode: "LOGIN" | "R
           {pending ? "Envoi…" : "Recevoir un code"}
         </button>
         <p className="m-0 text-center text-sm text-gris">
-          <Link href={`/?${new URLSearchParams({ ...(next ? { next } : {}), ...(email ? { email } : {}) }).toString()}`}>Retour à la connexion</Link>
+          <Link href={`/connexion?${new URLSearchParams({ ...(next ? { next } : {}), ...(email ? { email } : {}) }).toString()}`}>Retour à la connexion</Link>
         </p>
       </form>
     );
