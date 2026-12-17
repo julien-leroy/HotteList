@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/format";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CourseItem, CoursesData } from "@/lib/courses";
@@ -199,7 +200,7 @@ export function ShoppingList({ initial }: { initial: CoursesData }) {
           style={{ background: "#FFF4E0", border: "2px dashed #D9A93E" }}
         >
           <strong>Secret Santa</strong> · {d.family.name} :{" "}
-          {d.receiver ? <>vous offrez à <strong>{d.receiver.firstName}</strong>{d.budget ? ` (${d.budget})` : ""}</> : <span className="underline">découvrir à qui vous offrez</span>}
+          {d.receiver ? <>vous offrez à <strong>{d.receiver.firstName}</strong>{d.budget ? ` (${formatPrice(d.budget)})` : ""}</> : <span className="underline">découvrir à qui vous offrez</span>}
         </Link>
       ))}
 

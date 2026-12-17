@@ -49,19 +49,25 @@ export function FamiliesNavLink({ current, className, style }: { current?: Tab; 
 export function BottomBar({ current, verified, userId, todo, bell }: { current?: Tab; verified: boolean; userId: string; todo: number; bell: ReactNode }) {
   const familiesHref = useFamiliesHref(current);
   // « Ma liste » : le profil pour un compte HotteList ; sinon sa liste dans la dernière famille ouverte
-  const [listHref, setListHref] = useState(verified ? "/profil" : "/familles");
+  const path = usePathname();
+  const here = path.match(/^\/f\/[^/]+$/) ? path : null;
+  const [lastFamily, setLastFamily] = useState<string | null>(null);
   useEffect(() => {
     if (verified) return;
     try {
       const last = JSON.parse(localStorage.getItem("hl-familles") ?? "[]")[0];
-      if (last?.slug) setListHref(`/f/${last.slug}#p-${userId}`);
+      if (last?.slug) setLastFamily(`/f/${last.slug}`);
     } catch {}
-  }, [verified, userId]);
+  }, [verified]);
+  // Sur la page d'une famille, c'est celle-là (même à la toute première visite)
+  const family = here ?? lastFamily;
+  const listHref = verified ? "/profil" : family ? `${family}#p-${userId}` : "/familles";
+  const onMyList = useOnMyList(!verified && here !== null, userId);
 
   return (
     <nav className="bottom-bar sm:hidden" aria-label="Navigation principale">
-      <TabLink href={familiesHref} label="Familles" on={current === "familles"} icon={<IconGroup size={23} />} />
-      <TabLink href={listHref} label="Ma liste" on={current === "profil"} icon={<IconBookmark size={22} />} />
+      <TabLink href={onMyList && here ? here : familiesHref} label="Familles" on={current === "familles" && !onMyList} icon={<IconGroup size={23} />} />
+      <TabLink href={listHref} label="Ma liste" on={current === "profil" || onMyList} icon={<IconBookmark size={22} />} />
       <TabLink
         href="/courses"
         label="Ma hotte"
@@ -77,6 +83,25 @@ export function BottomBar({ current, verified, userId, todo, bell }: { current?:
       {bell}
     </nav>
   );
+}
+
+/** Invité sur la page d'une famille : sa liste est-elle à l'écran ? C'est elle qui allume l'onglet « Ma liste ». */
+function useOnMyList(enabled: boolean, userId: string) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!enabled) return setOn(false);
+    const check = () => {
+      const r = document.getElementById(`p-${userId}`)?.getBoundingClientRect();
+      const line = innerHeight / 3;
+      // en fin de page, une liste courte ne peut pas monter jusqu'en haut : l'ancre suffit
+      const asked = location.hash === `#p-${userId}`;
+      setOn(Boolean(r && r.bottom > (asked ? 80 : line) && r.top < (asked ? innerHeight * 0.7 : line)));
+    };
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, [enabled, userId]);
+  return on;
 }
 
 function TabLink({ href, label, on, icon, aria }: { href: string; label: string; on: boolean; icon: ReactNode; aria?: string }) {

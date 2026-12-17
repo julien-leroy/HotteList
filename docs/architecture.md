@@ -1,6 +1,6 @@
 # HotteList — architecture technique (version simplifiée)
 
-_Document de référence. Dernière mise à jour : 8 décembre 2026 (Ma hotte : liste à cocher hors ligne, barre d’onglets sur téléphone, ouverture sur la dernière famille) ; 23 novembre 2026 (lecture des liens site par site, illustrations par catégorie, nouveau formulaire d'ajout ; avatars illustrés, mode discret des idées ; 21 novembre : entrée dans une famille sans compte ni mot de passe, comptes non vérifiés gardés un an sur l'appareil ; avant : barre de la famille allégée, plus de défilement horizontal sur téléphone ; cartes avec description, ajout sur téléphone, Secret Santa lancé depuis l'encart ; titres en Damion, favicon, montagnes en entier, ordre des listes, bouton de téléchargement ; avant : export PDF / Excel, Secret Santa)._
+_Document de référence. Dernière mise à jour : 17 décembre 2026 (page famille allégée, voir § 18) ; 8 décembre 2026 (Ma hotte : liste à cocher hors ligne, barre d’onglets sur téléphone, ouverture sur la dernière famille) ; 23 novembre 2026 (lecture des liens site par site, illustrations par catégorie, nouveau formulaire d'ajout ; avatars illustrés, mode discret des idées ; 21 novembre : entrée dans une famille sans compte ni mot de passe, comptes non vérifiés gardés un an sur l'appareil ; avant : barre de la famille allégée, plus de défilement horizontal sur téléphone ; cartes avec description, ajout sur téléphone, Secret Santa lancé depuis l'encart ; titres en Damion, favicon, montagnes en entier, ordre des listes, bouton de téléchargement ; avant : export PDF / Excel, Secret Santa)._
 _Développement lancé le 9 novembre 2026. Ajout de souhait et d'idée en popup depuis la v1.1. Code : https://github.com/julien-leroy/HotteList_
 
 ## 1. Décisions prises
@@ -119,10 +119,10 @@ Supprimés : Docker, PostgreSQL, sharp et stockage d'images, Better Auth.
 - **Annuler** pendant 7 secondes après : réserver, participer, annuler sa réservation, supprimer un cadeau (suppression « douce » : `deletedAt`, restaurable 10 minutes).
 - **Notifications** (cloche) : quelqu'un rejoint un cadeau à plusieurs dont je fais partie, commente un cadeau que j'offre ou dont j'ai parlé, déplace ou retire un souhait que j'avais réservé, lance le tirage du Secret Santa. Jamais rien pour le destinataire du cadeau.
 - **Badge « Nouveau »** sur les cadeaux ajoutés par d'autres depuis ma visite précédente (une visite = plus d'une heure d'absence, pour que les badges ne disparaissent pas au premier clic).
-- **Cartes des cadeaux** : hauteur fixe ; la photo prend la place qui reste et rétrécit quand il y a une description, dont les 3 premières lignes s'affichent (le texte entier dans la popup). Commentaires signalés par une petite bulle au trait rouge et leur nombre.
+- **Cartes des cadeaux** : hauteur fixe avec une photo, plus basses avec une simple illustration ; la photo prend la place qui reste et rétrécit quand il y a une description, dont les 3 premières lignes s'affichent (le texte entier dans la popup). Commentaires signalés par une petite bulle au trait rouge et leur nombre.
 - **Sur téléphone** : l'ajout d'un article n'affiche pas l'aperçu et garde les boutons collés en bas de la popup ; la barre de la famille tient sur une ligne (membres qui défilent sur le côté, bascule Cartes / Liste en icônes).
 - **Ordre des listes** sur la page famille : la personne tirée au Secret Santa, moi, mes comptes gérés, les autres ; ceux qui n'ont encore **aucun souhait** passent à la fin (même ordre dans l'export).
-- **Barre de la page famille** : les membres (raccourcis vers leur liste) et, pour l'admin, **« Modifier les membres »** au bout (ouvre la fenêtre des membres : ajout rapide d'un nom, admins, mots de passe, retrait) ; la bascule Cartes / Liste à côté, hors du cadre des membres. Tri, budget et « seulement les disponibles » ont été retirés le 16/11 pour alléger.
+- **Barre de la page famille** : les membres (raccourcis vers leur liste) et la bascule Cartes / Liste ; elle reste collée en haut pendant le défilement. Les membres se gèrent dans « Réglages de la famille » (plus de bouton « Modifier les membres » dans la barre, depuis le 17 décembre 2026). Tri, budget et « seulement les disponibles » ont été retirés le 16/11 pour alléger.
 - **Doublons** : à l'ajout, alerte si le même lien (site + chemin) ou le même titre est déjà dans la liste visible.
 - **Partager l'invitation** : partage natif du téléphone, sinon message tout prêt copié.
 - **Profil en onglets** (une famille par onglet) : toujours sur mobile, au choix sur ordinateur (mémorisé). On peut lâcher une carte sur un autre onglet pour la déplacer.
@@ -278,3 +278,16 @@ Seulement : souhait ou idée créés, famille créée, arrivée dans une famille
 
 - **Affichage du lien** (`CopyLink`) : le domaine en petit et grisé, raccourci en premier si la place manque ; la fin (`f/famille-leroy-7kq2`) en gras, toujours lisible. Un clic sur le lien l'affiche en entier (coupé après les « / » et « . »), sélectionné d'un coup ; « Copier » à côté.
 - **Famille toute neuve** (personne d'autre que son créateur et ses comptes gérés) : encart **« Invitez votre famille »** en haut de la page (`InviteCard`) avec le lien et « Partager l'invitation » (partage du téléphone, sinon message copié), WhatsApp, SMS, E-mail. Le lien et le bouton de partage de l'en-tête sont alors masqués (pas de doublon) ; ils reviennent dès que quelqu'un a rejoint.
+
+## 18. Revue de l'interface (17 décembre 2026)
+
+- **Cadeaux déjà réservés par quelqu'un d'autre** : repliés en bas de chaque liste, « Déjà réservés (n) », en cartes comme en liste. Les cadeaux à plusieurs et ceux que j'offre restent visibles.
+- **Un seul bouton d'ajout par personne**, à côté de son nom (« + » sur téléphone) ; liste vide : une zone à toucher.
+- **Liste sur téléphone** : un cadeau par ligne, une action à droite (« Réserver » ou « Participer ») ; « À plusieurs » et « Annuler » sont dans la popup. Classes `hide-phone` / `only-phone`.
+- **Secret Santa découvert**, sous 1024 px : une ligne « Vous offrez à … · budget » (`.santa-line`), avec « Revoir le tirage » en icône. Sur ordinateur, l'encart de côté. Un budget saisi en chiffres s'affiche en euros.
+- **Popup d'un cadeau** : titre en Inter, « Je le réserve » et « Participer » en rouge plein. La fermer revient en arrière dans l'historique (`history` dans `family-board.tsx`) : le bouton Retour ne la rouvre plus. Arrivé par un lien direct, on reste dans la famille. « Annuler », dans le message du bas, marche aussi popup ouverte.
+- **Partager l'invitation** : partage natif au doigt ; sur ordinateur, fenêtre avec le lien, WhatsApp et E-mail (le lien n'est plus affiché dans l'en-tête).
+- **Mes familles** : « n cadeaux à gérer » et « n nouveautés » depuis ma dernière visite. Ce qui concerne ma propre liste n'est jamais compté (une idée secrète ne doit pas se deviner).
+- **Onglet « Ma liste » d'un invité** : bon dès la première visite, allumé quand sa liste est à l'écran.
+- **Mon profil** : explications dans l'info-bulle de « Mes souhaits ».
+- **Avatar de l'en-tête** : si son fond est de la couleur de l'en-tête, teinte plus claire (sans contour).

@@ -12,6 +12,12 @@ import { IconClose, IconComment, IconExternal, IconHidden, IconStar } from "./ic
 import { toast, useAction } from "./toaster";
 import { addComment, deleteComment, deleteGift, restoreGift, setPurchaseStatus, joinGroup, leaveGift, openToGroup, takeGift } from "@/app/actions/gifts";
 
+/** Annuler « Ne plus participer » : rejoindre, ou relancer le cadeau à plusieurs si j'étais le dernier. */
+export async function rejoin(giftId: string) {
+  const r = await joinGroup(giftId);
+  return r.ok ? r : takeGift(giftId, "A_PLUSIEURS");
+}
+
 export function GiftDialog({
   gift,
   owner,
@@ -43,7 +49,12 @@ export function GiftDialog({
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="veil">
-          <Dialog.Content className="modal" aria-describedby={undefined}>
+          <Dialog.Content
+            className="modal"
+            aria-describedby={undefined}
+            // « Annuler », dans le message du bas, ne doit pas fermer le cadeau
+            onInteractOutside={(e) => (e.target as Element | null)?.closest?.(".toast") && e.preventDefault()}
+          >
             <Dialog.Close asChild>
               <button className="btn b-soft b-icon" type="button" aria-label="Fermer" style={{ position: "absolute", top: 14, right: 14, zIndex: 2, borderRadius: "50%", background: "#FFFDF7" }}>
                 <IconClose size={18} />
@@ -93,7 +104,7 @@ export function GiftDialog({
                   />
                 ) : (
                   <div className="flex flex-col gap-3">
-                    <Dialog.Title className="font-display m-0 text-[32px] leading-[1.1] font-bold">{gift.title}</Dialog.Title>
+                    <Dialog.Title className="m-0 text-[22px] leading-[1.25] font-bold text-balance sm:text-[26px]">{gift.title}</Dialog.Title>
                     <div className="flex flex-wrap items-center gap-3">
                       {gift.price && <span className="tag" style={{ fontSize: 15 }}>{formatPrice(gift.price)}</span>}
                       {gift.favorite && <span className="fav-badge"><IconStar size={13} /> Coup de cœur</span>}
@@ -115,7 +126,7 @@ export function GiftDialog({
                         <span className="text-sm font-semibold">Personne ne s&apos;en occupe encore.</span>
                         {gift.can.take && (
                           <div className="flex flex-wrap gap-2.5">
-                            <button className="btn b-go" disabled={pending} onClick={() => run(() => takeGift(gift.id, "SEUL"), "Réservé ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>Je le réserve</button>
+                            <button className="btn b-primary" disabled={pending} onClick={() => run(() => takeGift(gift.id, "SEUL"), "Réservé ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>Je le réserve</button>
                             <button className="btn b-gold" disabled={pending} onClick={() => run(() => takeGift(gift.id, "A_PLUSIEURS"), "Cadeau à plusieurs lancé.", undefined, { run: () => leaveGift(gift.id) })}>Lancer un cadeau à plusieurs</button>
                           </div>
                         )}
@@ -145,8 +156,8 @@ export function GiftDialog({
                           ))}
                         </div>
                         <div className="flex flex-wrap gap-2.5">
-                          {!st.mine && gift.can.take && <button className="btn b-gold" disabled={pending} onClick={() => run(() => joinGroup(gift.id), "Vous participez ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>Participer</button>}
-                          {st.mine && <button className="btn b-quiet" disabled={pending} onClick={() => run(() => leaveGift(gift.id))}>Ne plus participer</button>}
+                          {!st.mine && gift.can.take && <button className="btn b-primary" disabled={pending} onClick={() => run(() => joinGroup(gift.id), "Vous participez ! C'est dans votre hotte.", undefined, { run: () => leaveGift(gift.id) })}>Participer</button>}
+                          {st.mine && <button className="btn b-quiet" disabled={pending} onClick={() => run(() => leaveGift(gift.id), "Vous ne participez plus.", undefined, { run: () => rejoin(gift.id) })}>Ne plus participer</button>}
                         </div>
                       </>
                     )}

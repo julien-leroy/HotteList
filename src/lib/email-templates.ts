@@ -1,3 +1,4 @@
+import { formatPrice } from "./format";
 // Modèles des e-mails HotteList : HTML compatible messageries + version texte.
 // Module pur (aucun accès serveur) : utilisé par le site et par scripts/rappels.ts.
 
@@ -260,7 +261,7 @@ export function renderSantaEmail(o: { firstName: string; familyName: string; eve
       : `Le Secret Santa de la famille ${o.familyName} pour ${o.eventName} vient d'être tiré, entre ${o.count} personnes.`,
     "Une personne de la famille compte sur vous pour son cadeau. Pour savoir qui, cliquez sur « Découvrir » sur le site :",
     o.familyUrl,
-    o.budget ? `\nBudget conseillé : ${o.budget}.` : "",
+    o.budget ? `\nBudget conseillé : ${formatPrice(o.budget)}.` : "",
     "",
     "Chut : personne d'autre ne connaît votre tirage, pas même l'admin.",
     "",
@@ -279,7 +280,7 @@ export function renderSantaEmail(o: { firstName: string; familyName: string; eve
       <p style="margin:0 0 22px;font-size:16px;line-height:1.5;">Quelqu'un de la famille compte sur vous pour son cadeau.<br><strong>Qui est le chanceux ?</strong></p>
       <div style="margin:0 auto 18px;width:84px;height:84px;line-height:84px;border-radius:50%;background:#7E1621;font-size:44px;color:#FFCB2E;font-family:Georgia,serif;">?</div>
       <p style="margin:0 0 20px;"><a href="${o.familyUrl}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#CF2B35;color:#FFF9EE;font-weight:700;font-size:16px;text-decoration:none;">Découvrir</a></p>
-      ${o.budget ? `<p style="margin:0 0 10px;font-size:15px;">Budget conseillé : <strong>${escapeHtml(o.budget)}</strong></p>` : ""}
+      ${o.budget ? `<p style="margin:0 0 10px;font-size:15px;">Budget conseillé : <strong>${escapeHtml(formatPrice(o.budget))}</strong></p>` : ""}
       <p style="margin:0 0 24px;font-size:13px;color:#6B6658;">Chut : personne d'autre ne connaît votre tirage, pas même l'admin.</p>
     </td></tr>
     <tr><td style="padding:14px 28px;background:#1F4D36;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#D8E8DE;">

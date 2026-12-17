@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { drawSecretSanta, revealSecretSanta, setSantaBudget, setSantaMode, type SantaReveal } from "@/app/actions/santa";
 import { listTitleProps } from "@/lib/script-metrics";
+import { formatPrice } from "@/lib/format";
 import { Avatar, type AvatarPerson } from "./avatar";
-import { IconGift } from "./icons";
+import { IconGift, IconReplay } from "./icons";
 import { confirmDialog, toast, useAction } from "./toaster";
 import { InfoTip } from "./info-tip";
 
@@ -45,7 +46,22 @@ export function SantaAside({
   const launch = () => run(() => drawSecretSanta(familyId), undefined, (r) => r.ok && r.message && toast(r.message));
 
   return (
-    <div className="santa-card" id="secret-santa" style={{ scrollMarginTop: 16 }}>
+    <div id="secret-santa" className="anchor">
+    {/* Une fois le tirage découvert, une seule ligne au-dessus des listes (téléphone, tablette) */}
+    {state.kind === "revealed" && (
+      <div className="santa-line">
+        <a href={`#p-${state.receiver.id}`}>
+          <IconGift size={18} stroke="#8A1C26" />
+          <span className="santa-line-text">
+            Vous offrez à <strong>{state.receiver.firstName}</strong>{budget ? ` · ${formatPrice(budget)}` : ""}
+          </span>
+        </a>
+        <button type="button" aria-label="Revoir le tirage" title="Revoir le tirage" onClick={() => setRevealing(true)}>
+          <IconReplay size={18} />
+        </button>
+      </div>
+    )}
+    <div className={`santa-card${state.kind === "revealed" ? " santa-card-wide" : ""}`}>
       <div className="santa-head">
         <span className="santa-ico"><IconGift size={20} stroke="#FFCB2E" /></span>
         <span className="santa-kicker">Secret Santa{drawnOn ? ` · tiré le ${drawnOn}` : ""}</span>
@@ -60,7 +76,7 @@ export function SantaAside({
           </div>
           {budget && (
             <p className="m-0 text-[13px] text-gris">
-              Budget conseillé : <strong className="text-encre">{budget}</strong>
+              Budget conseillé : <strong className="text-encre">{formatPrice(budget)}</strong>
             </p>
           )}
           <a className="btn b-primary" href={`#p-${state.receiver.id}`}>
@@ -127,6 +143,7 @@ export function SantaAside({
         </>
       )}
 
+    </div>
       {revealing && <SantaReveal familyId={familyId} pool={pool} budget={budget} onClose={() => setRevealing(false)} />}
     </div>
   );
@@ -223,7 +240,7 @@ function SantaReveal({ familyId, pool, budget, onClose }: { familyId: string; po
             {receiver && (
               <>
                 <p className="m-0 text-[15px] text-[#F6DCDD]">
-                  Chut, c&apos;est un secret !{budget ? <> Budget conseillé : <strong className="text-ivoire">{budget}</strong>.</> : null}
+                  Chut, c&apos;est un secret !{budget ? <> Budget conseillé : <strong className="text-ivoire">{formatPrice(budget)}</strong>.</> : null}
                 </p>
                 <button type="button" className="btn b-santa" onClick={finish} autoFocus>
                   Voir sa liste

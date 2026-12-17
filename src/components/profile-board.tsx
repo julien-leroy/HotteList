@@ -27,7 +27,8 @@ import { formatPrice } from "@/lib/format";
 import { copyWish, moveWish, reorderWishes } from "@/app/actions/gifts";
 import { GiftVisual, statusOf } from "./gift-ui";
 import { AddGiftDialog } from "./gift-form";
-import { IconComment, IconDots, IconGrip, IconHidden, IconMove, IconPlus, IconStar } from "./icons";
+import { IconComment, IconDots, IconGrip, IconPlus, IconStar } from "./icons";
+import { InfoTip } from "./info-tip";
 import { useAction } from "./toaster";
 
 /** Un onglet de famille sous le pointeur gagne toujours ; sinon, la cible la plus proche. */
@@ -169,23 +170,23 @@ export function ProfileBoard({ person, isSelf, columns }: Props) {
 
   return (
     <>
-      {isSelf && (
-        <p className="m-0 flex items-center gap-2 text-sm font-semibold text-sapin">
-          <IconHidden size={18} />
-          Sur vos propres souhaits, réservations et commentaires restent cachés.
-        </p>
-      )}
-      <p className="m-0 hidden items-center gap-2 text-sm text-gris sm:flex">
-        <IconMove size={18} />
-        Glissez une carte vers une autre famille pour l&apos;y déplacer (maintenez Alt / Option pour la copier), ou dans la même colonne pour changer l&apos;ordre.
-      </p>
-
-      {!narrow && cols.length > 1 && (
-        <div className="seg self-start" role="group" aria-label="Affichage des familles">
-          <button type="button" aria-pressed={!tabs} onClick={() => pickLayout("cols")}>Colonnes</button>
-          <button type="button" aria-pressed={tabs} onClick={() => pickLayout("tabs")}>Onglets</button>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="m-0 flex items-center text-[17px] font-bold text-encre">
+          {isSelf ? "Mes souhaits" : `Les souhaits de ${person.firstName}`}
+          <InfoTip align="start">
+            {isSelf && <>Réservations et commentaires des autres sur vos souhaits vous restent cachés. </>}
+            {narrow
+              ? "Appui long sur un souhait pour le déplacer."
+              : "Glissez un souhait pour changer l'ordre ou l'envoyer dans une autre famille ; avec Alt / Option, il est copié."}
+          </InfoTip>
+        </h2>
+        {!narrow && cols.length > 1 && (
+          <div className="seg" role="group" aria-label="Affichage des familles">
+            <button type="button" aria-pressed={!tabs} onClick={() => pickLayout("cols")}>Colonnes</button>
+            <button type="button" aria-pressed={tabs} onClick={() => pickLayout("tabs")}>Onglets</button>
+          </div>
+        )}
+      </div>
       <DndContext sensors={sensors} collisionDetection={collision} onDragStart={onStart} onDragOver={onOver} onDragEnd={onEnd} onDragCancel={() => { setActiveId(null); setOverCol(null); }}>
         {tabs ? (
           <div className="flex flex-col gap-0">

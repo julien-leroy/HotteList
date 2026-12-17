@@ -35,6 +35,7 @@ export const IconGrid = (p: P) => <Svg strokeWidth={2} {...p}><rect x="3" y="3" 
 export const IconList = (p: P) => <Svg strokeWidth={2} {...p}><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></Svg>;
 export const IconMove = (p: P) => <Svg strokeWidth={1.8} {...p}><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" /></Svg>;
 export const IconDots = (p: P) => <Svg {...p}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></Svg>;
+export const IconReplay = (p: P) => <Svg strokeWidth={2} {...p}><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" /></Svg>;
 export const IconInstall = (p: P) => <Svg strokeWidth={1.8} {...p}><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3" /></Svg>;
 export const IconShareIos = (p: P) => <Svg strokeWidth={1.8} {...p}><path d="M12 3v12M8 7l4-4 4 4M7 10H5.5v10.5h13V10H17" /></Svg>;
 export const IconPlusSquare = (p: P) => <Svg strokeWidth={1.8} {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M12 8v8M8 12h8" /></Svg>;

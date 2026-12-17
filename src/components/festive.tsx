@@ -126,7 +126,7 @@ export async function FestiveHeader({
           <span className="hidden sm:contents">
             <NotificationBell />
           </span>
-          <AvatarMenu user={user} />
+          <AvatarMenu user={user} tone={tone} />
         </nav>
       </div>
       <div className={`relative z-[1] mx-auto max-w-[1200px] px-6 ${compact ? "pt-3 pb-[max(56px,7vw)]" : "pt-8 pb-[100px]"}`}>{children}</div>

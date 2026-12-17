@@ -26,6 +26,21 @@ export default async function Familles() {
     },
   });
 
+  // Ce qui m'attend dans chaque famille : mes cadeaux à gérer, et les nouveautés depuis ma dernière visite
+  // (jamais ce qui concerne ma propre liste : une idée secrète pour moi ne doit pas se deviner ici)
+  const waiting = new Map(
+    await Promise.all(
+      memberships.map(async (m) => {
+        const live = { familyId: m.familyId, archivedAt: null, deletedAt: null };
+        const [todo, fresh] = await Promise.all([
+          db.giftParticipant.count({ where: { userId: user.id, status: "A_ACHETER", gift: live } }),
+          m.lastSeenAt ? db.gift.count({ where: { ...live, recipientId: { not: user.id }, createdById: { not: user.id }, createdAt: { gt: m.lastSeenAt } } }) : 0,
+        ]);
+        return [m.familyId, { todo, fresh }] as const;
+      }),
+    ),
+  );
+
   return (
     <div className="min-h-screen bg-creme">
       <FestiveHeader user={user} current="familles">
@@ -44,11 +59,12 @@ export default async function Familles() {
             <Link className="btn b-gold" href="/creer-mon-compte">Créer mon compte</Link>
           </div>
         )}
-        <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(320px,100%),1fr))" }}>
+        <div className="grid items-start gap-5" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(320px,100%),1fr))" }}>
           {memberships.map(({ family, role }) => {
             const days = daysUntil(family.eventDate);
             const over = isEventOver(family.eventDate);
             const people = family.memberships.map((m) => m.user);
+            const { todo, fresh } = waiting.get(family.id)!;
             return (
               <Link
                 key={family.id}
@@ -64,6 +80,12 @@ export default async function Familles() {
                     {role === "ADMIN" && <span className="text-xs font-bold tracking-wide text-gris-clair uppercase">Admin</span>}
                   </div>
                   <h2 {...listTitleProps(family.name, 46, 280)}>{family.name}</h2>
+                  {!over && (todo > 0 || fresh > 0) && (
+                    <div className="flex flex-wrap gap-2">
+                      {todo > 0 && <span className="pill" style={{ background: "#F8E6E6", color: "#8A1C26" }}>{plural(todo, "cadeau à gérer", "cadeaux à gérer")}</span>}
+                      {fresh > 0 && <span className="pill" style={{ background: "#E8F1EB", color: "#1F5539" }}>{plural(fresh, "nouveauté", "nouveautés")}</span>}
+                    </div>
+                  )}
                   <div className="mt-auto flex items-center justify-between gap-3">
                     <div className="flex">
                       {people.slice(0, 5).map((p, i) => (

@@ -6,11 +6,16 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { logout } from "@/app/actions/auth";
 import { switchProfile } from "@/app/actions/guest";
 import { Avatar, type AvatarPerson } from "./avatar";
+import { avatarBackground } from "@/lib/avatars";
 import { confirmDialog } from "./toaster";
 import { forgetOfflineCourses } from "@/lib/offline-courses";
 
 /** Menu de l'avatar : profil, compte, déconnexion (plus de déconnexion au premier clic). */
-export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | null; verified: boolean } }) {
+export function AvatarMenu({ user, tone }: { user: AvatarPerson & { login: string | null; verified: boolean }; tone: "bordeaux" | "sapin" }) {
+  // Un rond de la même couleur que l'en-tête disparaîtrait : on prend sa teinte plus claire
+  const bg = (user.avatar ? avatarBackground(user.avatarBg) : user.avatarColor).toUpperCase();
+  const lost = tone === "bordeaux" ? bg === "#7E1621" : ["#1F4D36", "#2A6B4B"].includes(bg);
+  const visible = lost ? { background: tone === "bordeaux" ? "#A8323C" : "#3F7A52" } : undefined;
   const [pending, start] = useTransition();
   const item = "menu-item no-underline";
   return (
@@ -21,7 +26,7 @@ export function AvatarMenu({ user }: { user: AvatarPerson & { login: string | nu
           aria-label={`Menu de ${user.firstName}`}
           className="cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-or-clair"
         >
-          <Avatar person={user} size={40} />
+          <Avatar person={user} size={40} style={visible} />
         </button>
       </Dropdown.Trigger>
       <Dropdown.Portal>

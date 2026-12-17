@@ -1,7 +1,7 @@
 "use client";
 
 import { listTitleProps } from "@/lib/script-metrics";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { PersonLite, VisibleGift } from "@/lib/visibility";
 import { formatPrice } from "@/lib/format";
@@ -10,8 +10,8 @@ import { InfoTip } from "./info-tip";
 import { Avatar } from "./avatar";
 import { GiftVisual, SourceBadge, statusOf, tintFor, type Status } from "./gift-ui";
 import { AddGiftDialog } from "./gift-form";
-import { GiftDialog } from "./gift-dialog";
-import { IconBookmark, IconComment, IconGift, IconGrid, IconGroup, IconList, IconPlus, IconHidden, IconStar } from "./icons";
+import { GiftDialog, rejoin } from "./gift-dialog";
+import { IconBookmark, IconChevronLeft, IconComment, IconGift, IconGrid, IconGroup, IconList, IconPlus, IconHidden, IconStar } from "./icons";
 import { useAction } from "./toaster";
 import { mentionLabels } from "@/lib/mentions";
 import type { MentionPerson } from "./comment-box";
@@ -40,8 +40,6 @@ type Props = {
   openGiftId: string | null;
   /** Encart sur le côté (Secret Santa), en haut sur téléphone. */
   aside?: ReactNode;
-  /** Admin : bouton « Modifier les membres » au bout de la barre des membres */
-  membersEditor?: ReactNode;
 };
 
 /** Même calcul que le serveur : membres avec compte, hors destinataire ; puis on retire moi-même. */
@@ -53,7 +51,7 @@ function mentionPeople(sections: Section[], recipientId: string, meId: string): 
     .filter((p) => p.id !== meId);
 }
 
-export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGiftId, aside, membersEditor }: Props) {
+export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGiftId, aside }: Props) {
   const router = useRouter();
   const [mode, setMode] = useState<"cards" | "list">("cards");
   const [adding, setAdding] = useState<string | null>(null);
@@ -76,16 +74,42 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
   const all = sections.flatMap((s) => s.gifts);
   const opened = openGiftId ? all.find((g) => g.id === openGiftId) ?? null : null;
   const openedSection = opened ? sections.find((s) => s.person.id === opened.recipientId) ?? null : null;
-  const open = (id: string) => router.push(`/f/${familySlug}?cadeau=${id}`, { scroll: false });
-  const close = () => router.push(`/f/${familySlug}`, { scroll: false });
+  // Fermer un cadeau ouvert d'ici revient en arrière : le bouton Retour ne le rouvre pas ensuite.
+  // Arrivé directement dessus (notification, e-mail) : on remplace l'adresse, sans quitter la famille.
+  const history = useRef<"direct" | "opened" | "closing">("direct");
+  useEffect(() => {
+    if (!openGiftId) history.current = "direct";
+  }, [openGiftId]);
+  const open = (id: string) => {
+    if (openGiftId) return;
+    history.current = "opened";
+    router.push(`/f/${familySlug}?cadeau=${id}`, { scroll: false });
+  };
+  const close = () => {
+    const how = history.current;
+    if (how === "closing") return;
+    history.current = "closing";
+    if (how === "opened") router.back();
+    else router.replace(`/f/${familySlug}`, { scroll: false });
+  };
+
+  // La barre des membres reste en haut : les listes s'arrêtent juste en dessous d'elle
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => document.documentElement.style.setProperty("--bar-h", `${el.offsetHeight}px`));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
 
   return (
     <>
       <div className={aside ? "board board-with-aside" : "board"}>
       {aside && <aside className="board-aside" aria-label="Secret Santa">{aside}</aside>}
       <div className="board-main">
-      {/* BARRE : les membres (et, pour l'admin, « Modifier les membres »), puis à côté, cartes / liste */}
-      <div className="toolbar-row">
+      {/* BARRE : les membres, puis à côté, cartes / liste. Elle reste en haut pendant le défilement. */}
+      <div className="toolbar-row" ref={bar}>
       <div className="panel toolbar">
         <nav aria-label="Aller à la liste de" className="toolbar-people">
           {sections.map((s) => (
@@ -96,43 +120,44 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
             </a>
           ))}
         </nav>
-        {membersEditor}
       </div>
         <div className="seg seg-sm" role="group" aria-label="Affichage">
-          <button type="button" aria-pressed={mode === "cards"} onClick={() => pickMode("cards")} title="Cartes">
+          <button type="button" aria-pressed={mode === "cards"} onClick={() => pickMode("cards")} title="Cartes" aria-label="Cartes">
             <IconGrid /> <span className="seg-label">Cartes</span>
           </button>
-          <button type="button" aria-pressed={mode === "list"} onClick={() => pickMode("list")} title="Liste">
+          <button type="button" aria-pressed={mode === "list"} onClick={() => pickMode("list")} title="Liste" aria-label="Liste">
             <IconList /> <span className="seg-label">Liste</span>
           </button>
         </div>
       </div>
 
       {/* LISTES PAR PERSONNE */}
-      <main className="flex flex-col gap-12 pt-7">
+      <main className="flex flex-col gap-9 pt-3 sm:gap-12 sm:pt-5">
         {sections.map((s) => {
           const canWish = s.isMe || s.isManaged;
-          const gifts = s.gifts;
+          // Déjà pris par quelqu'un d'autre : replié en bas de la liste
+          const gone = s.gifts.filter((g) => statusOf(g).kind === "OTHER");
+          const gifts = s.gifts.filter((g) => !gone.includes(g));
           const wishes = s.gifts.filter((g) => g.kind === "SOUHAIT").length;
           const ideas = s.gifts.length - wishes;
           const sub = s.isMe
-            ? `Votre liste · ${wishes} souhait${wishes > 1 ? "s" : ""}`
+            ? `${wishes} souhait${wishes > 1 ? "s" : ""}`
             : `${wishes} souhait${wishes > 1 ? "s" : ""}${ideas ? ` · ${ideas} idée${ideas > 1 ? "s" : ""} des autres` : ""}${s.managerName ? ` · compte géré par ${s.isManaged ? "vous" : s.managerName}` : ""}`;
           const plusLabel = canWish ? (s.isMe ? "Ajouter un souhait" : `Ajouter un souhait pour ${s.person.firstName}`) : `Proposer une idée pour ${s.person.firstName}`;
           const plusShort = canWish ? "Ajouter un souhait" : "Proposer une idée";
           const isAdding = adding === s.person.id;
 
           return (
-            <section key={s.person.id} id={`p-${s.person.id}`} className={s.isSantaChild ? "santa-zone flex flex-col gap-[18px]" : "flex flex-col gap-[18px]"} style={{ scrollMarginTop: 16 }}>
+            <section key={s.person.id} id={`p-${s.person.id}`} className={s.isSantaChild ? "anchor santa-zone flex flex-col gap-3 sm:gap-[18px]" : "anchor flex flex-col gap-3 sm:gap-[18px]"}>
               {s.isSantaChild && (
                 <span className="santa-tag">
                   <IconGift size={15} stroke="currentColor" /> Votre Secret Santa
                 </span>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-3.5 pb-3.5" style={{ borderBottom: "2px dotted #D9A93E" }}>
-                <div className="flex items-center gap-3.5">
+              <div className="flex items-center justify-between gap-3 pb-2.5 sm:pb-3.5" style={{ borderBottom: "2px dotted #D9A93E" }}>
+                <div className="flex min-w-0 items-center gap-3.5">
                   <Avatar person={s.person} size={56} style={{ fontSize: 18 }} />
-                  <div className="flex flex-col gap-0.5">
+                  <div className="flex min-w-0 flex-col gap-0.5">
                     {s.isMe ? (
                       <h2 {...listTitleProps("Ma liste", 44, 220)}>Ma liste</h2>
                     ) : (
@@ -151,7 +176,7 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
                     <span className="text-sm text-gris">
                       {s.isMe ? (
                         <>
-                          Vous apparaissez comme{" "}
+                          <span className="hide-phone">Vous apparaissez comme </span>
                           <InlineEdit
                             className="font-semibold text-encre"
                             value={s.nickname ?? ""}
@@ -174,9 +199,11 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
                     </span>
                   </div>
                 </div>
-                <button className="btn b-soft" type="button" onClick={() => setAdding(s.person.id)}>
-                  <IconPlus /> {plusShort}
-                </button>
+                {s.gifts.length > 0 && (
+                  <button className="btn b-soft add-one" type="button" aria-label={plusLabel} title={plusLabel} onClick={() => setAdding(s.person.id)}>
+                    <IconPlus /> <span className="hide-phone">{plusShort}</span>
+                  </button>
+                )}
               </div>
 
 
@@ -193,32 +220,19 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
               />
 
 
-              {mode === "cards" ? (
-                <div className="grid gap-[18px]" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(210px,100%),1fr))" }}>
-                  {gifts.map((g) => (
-                    <GiftCard key={g.id} gift={g} onOpen={() => open(g.id)} />
-                  ))}
-                  <button className="plus" type="button" onClick={() => setAdding(s.person.id)} style={gifts.length ? undefined : { minHeight: 200 }}>
-                    <span className="orb"><IconPlus size={28} /></span>
-                    {plusLabel}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {gifts.map((g) => (
-                    <GiftRow key={g.id} gift={g} onOpen={() => open(g.id)} />
-                  ))}
-                  {
-                    <button
-                      type="button"
-                      onClick={() => setAdding(s.person.id)}
-                      className="flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[14px] bg-ivoire text-[15px] font-semibold text-[#8A1C26]"
-                      style={{ border: "2px dashed #D9A93E" }}
-                    >
-                      <IconPlus size={18} /> {plusLabel}
-                    </button>
-                  }
-                </div>
+              {s.gifts.length === 0 && (
+                <button type="button" className="add-first" onClick={() => setAdding(s.person.id)}>
+                  <IconPlus size={18} /> {plusLabel}
+                </button>
+              )}
+              {gifts.length > 0 && <GiftSet gifts={gifts} mode={mode} onOpen={open} />}
+              {gone.length > 0 && (
+                <details className="gone">
+                  <summary>
+                    <IconChevronLeft size={14} /> Déjà réservé{gone.length > 1 ? "s" : ""} ({gone.length})
+                  </summary>
+                  <GiftSet gifts={gone} mode={mode} onOpen={open} />
+                </details>
               )}
             </section>
           );
@@ -245,6 +259,22 @@ export function FamilyBoard({ familyId, familySlug, viewerId, sections, openGift
   );
 }
 
+function GiftSet({ gifts, mode, onOpen }: { gifts: VisibleGift[]; mode: "cards" | "list"; onOpen: (id: string) => void }) {
+  return mode === "cards" ? (
+    <div className="grid gap-[18px]" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(210px,100%),1fr))" }}>
+      {gifts.map((g) => (
+        <GiftCard key={g.id} gift={g} onOpen={() => onOpen(g.id)} />
+      ))}
+    </div>
+  ) : (
+    <div className="flex flex-col gap-2">
+      {gifts.map((g) => (
+        <GiftRow key={g.id} gift={g} onOpen={() => onOpen(g.id)} />
+      ))}
+    </div>
+  );
+}
+
 function MissingGift({ onClose }: { onClose: () => void }) {
   return (
     <div className="veil" onClick={onClose}>
@@ -259,12 +289,6 @@ function MissingGift({ onClose }: { onClose: () => void }) {
 
 // ---------- Actions rapides communes aux cartes et aux lignes ----------
 
-/** Annuler « Ne plus participer » : rejoindre, ou relancer le cadeau à plusieurs si j'étais le dernier. */
-async function rejoin(giftId: string) {
-  const r = await joinGroup(giftId);
-  return r.ok ? r : takeGift(giftId, "A_PLUSIEURS");
-}
-
 const STATUS_LABEL = { A_ACHETER: "à faire", ACHETE: "géré ✓", EMBALLE: "géré ✓" } as const;
 
 function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; compact?: boolean }) {
@@ -278,7 +302,7 @@ function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; co
             {!compact && <IconBookmark />} Réserver
           </button>
           <button
-            className={`btn b-gold${compact ? "" : " b-icon"}`}
+            className={`btn b-gold${compact ? " hide-phone" : " b-icon"}`}
             type="button"
             disabled={pending}
             aria-label="Offrir à plusieurs"
@@ -290,7 +314,7 @@ function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; co
         </>
       )}
       {st.kind === "MINE" && (
-        <button className="btn b-quiet" type="button" disabled={pending} onClick={() => run(() => leaveGift(gift.id), "Réservation annulée.", undefined, { run: () => takeGift(gift.id, "SEUL") })}>
+        <button className={`btn b-quiet${compact ? " hide-phone" : ""}`} type="button" disabled={pending} onClick={() => run(() => leaveGift(gift.id), "Réservation annulée.", undefined, { run: () => takeGift(gift.id, "SEUL") })}>
           {compact ? "Annuler" : "Annuler ma réservation"}
         </button>
       )}
@@ -300,7 +324,7 @@ function QuickActions({ gift, st, compact }: { gift: VisibleGift; st: Status; co
         </button>
       )}
       {st.kind === "GROUP" && st.mine && (
-        <button className="btn b-quiet" type="button" disabled={pending} onClick={() => run(() => leaveGift(gift.id), "Vous ne participez plus.", undefined, { run: () => rejoin(gift.id) })}>
+        <button className={`btn b-quiet${compact ? " hide-phone" : ""}`} type="button" disabled={pending} onClick={() => run(() => leaveGift(gift.id), "Vous ne participez plus.", undefined, { run: () => rejoin(gift.id) })}>
           Ne plus participer
         </button>
       )}
@@ -313,7 +337,7 @@ function GiftCard({ gift, onOpen }: { gift: VisibleGift; onOpen: () => void }) {
   const taken = st.kind === "OTHER" || st.kind === "MINE";
   const nb = gift.secret?.comments.length ?? 0;
   return (
-    <article className={`card gift-card${taken ? " taken" : ""}${gift.kind === "IDEE" ? " discret" : ""}`}>
+    <article className={`card gift-card${taken ? " taken" : ""}${gift.kind === "IDEE" ? " discret" : ""}${/^https?:/.test(gift.imageUrl ?? "") ? "" : " no-photo"}`}>
       <button className="open" type="button" onClick={onOpen} aria-label={`Ouvrir : ${gift.title}`}>
         <GiftVisual gift={gift} taken={taken}>
           <SourceBadge site={gift.siteOrigin} />
@@ -370,6 +394,7 @@ function GiftRow({ gift, onOpen }: { gift: VisibleGift; onOpen: () => void }) {
     .filter(Boolean)
     .join(" · ");
   const tint = tintFor(gift.id);
+  const done = gift.secret?.myStatus != null && gift.secret.myStatus !== "A_ACHETER";
   return (
     <div className={`row${gift.kind === "IDEE" ? " discret" : ""}`}>
       <button className="rowopen" type="button" onClick={onOpen}>
@@ -391,14 +416,17 @@ function GiftRow({ gift, onOpen }: { gift: VisibleGift; onOpen: () => void }) {
             )}
           </span>
           {meta && <span className="text-[13px] text-gris">{meta}</span>}
+          {st.kind === "GROUP" && !st.mine && <span className="only-phone text-[13px] font-semibold text-[#6E500F]">À plusieurs · {st.people}</span>}
+          {gift.price && <span className="only-phone text-[13px] font-bold text-[#5C4214]">{formatPrice(gift.price)}</span>}
         </span>
-        {gift.price && <span className="tag">{formatPrice(gift.price)}</span>}
+        {gift.price && <span className="tag hide-phone">{formatPrice(gift.price)}</span>}
       </button>
       {st.kind !== "HIDDEN" && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {st.kind === "OTHER" && <span className="pill" style={{ background: "#F6DCDD", color: "#7E1621" }}>Réservé par {st.by}</span>}
-          {st.kind === "GROUP" && <span className="pill" style={{ background: "#F6E7C1", color: "#5C4214" }}>À plusieurs · {st.people}</span>}
-          {st.kind === "MINE" && <span className="pill" style={{ background: "#DCEDE2", color: "#14492F" }}>Réservé par vous · {STATUS_LABEL[gift.secret!.myStatus ?? "A_ACHETER"]}</span>}
+        <div className="row-actions">
+          {st.kind === "OTHER" && <span className="pill" style={{ background: "#F6DCDD", color: "#7E1621" }}><span className="hide-phone">Réservé</span> par {st.by}</span>}
+          {st.kind === "GROUP" && st.mine && <span className="pill only-phone" style={{ background: "#DCEDE2", color: "#14492F" }}>{done ? "Géré ✓" : "Avec vous"}</span>}
+          {st.kind === "GROUP" && <span className="pill hide-phone" style={{ background: "#F6E7C1", color: "#5C4214" }}>À plusieurs · {st.people}</span>}
+          {st.kind === "MINE" && <span className="pill" style={{ background: "#DCEDE2", color: "#14492F" }}><span className="hide-phone">Réservé par vous · {STATUS_LABEL[gift.secret!.myStatus ?? "A_ACHETER"]}</span><span className="only-phone">{done ? "Géré ✓" : "Par vous"}</span></span>}
           <QuickActions gift={gift} st={st} compact />
         </div>
       )}

@@ -5,7 +5,6 @@ import { getCurrentUser, isVerified } from "@/lib/auth";
 import { claimableMembers, loadVisibleGifts, personSelect } from "@/lib/queries";
 import { FestiveHeader, HeroTitle } from "@/components/festive";
 import { IconChevronLeft, IconStar } from "@/components/icons";
-import { CopyLink } from "@/components/copy-link";
 import { FamilyBoard, type Section } from "@/components/family-board";
 import { FamilySettings } from "@/components/family-settings";
 import { EventOver } from "@/components/event-over";
@@ -145,7 +144,7 @@ export default async function FamilyPage({ params, searchParams }: Props) {
   const isNew = family.memberships.filter((m) => !m.user.managedById).length <= 1;
   const myManaged = await db.user.findMany({ where: { id: { in: user.managedIds } }, select: personSelect });
 
-  // Réglages de la famille : le bouton « Réglages » et, pour l'admin, « Modifier les membres » dans la barre
+  // Réglages de la famille, membres compris : une seule fenêtre
   const settingsProps = {
     family: { id: family.id, slug: family.slug, name: family.name, eventName: family.eventName, eventDate: parisDay(family.eventDate) },
     today: parisDay(new Date()),
@@ -182,33 +181,26 @@ export default async function FamilyPage({ params, searchParams }: Props) {
       <FestiveHeader user={user} current="familles" tone="bordeaux" compact>
         <div className="flex flex-wrap items-end justify-between gap-7 pb-0">
           <div className="flex min-w-0 flex-col gap-3">
-            <Link href="/familles" className="hero-back">
-              <IconChevronLeft size={16} /> Mes familles
-            </Link>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Link href="/familles" className="hero-back">
+                <IconChevronLeft size={16} /> Mes familles
+              </Link>
               <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-ivoire">
                 <IconStar className="text-or-clair" />
                 {over ? `${family.eventName} : terminé` : days === 0 ? `${family.eventName} : c'est le grand jour !` : `${family.eventName} · ${eventDay(family.eventDate)} · J-${days}`}
               </span>
-              <span className="text-[15px] hero-soft">
-                <span className="hidden sm:inline">· </span>
+              <span className="hide-phone text-[15px] hero-soft">
+                ·{" "}
                 {plural(family.memberships.length, "membre", "membres")} · {plural(wishCount, "souhait", "souhaits")}
               </span>
             </div>
-            <HeroTitle size={76} text={family.name}>
+            <HeroTitle size={64} text={family.name}>
               {isAdmin ? <FamilyNameEdit familyId={family.id} name={family.name} /> : family.name}
             </HeroTitle>
           </div>
           <div className="flex min-w-0 flex-[0_1_440px] flex-col gap-2">
             {/* Famille toute neuve : le lien est dans l'encart « Invitez votre famille », pas en double ici */}
-            {!isNew && (
-              // Sur téléphone, « Partager l'invitation » suffit (partage natif) : on garde la place pour les listes
-              <div className="hidden flex-col gap-2 sm:flex">
-                <span className="text-sm font-medium hero-soft">Lien de la famille, à envoyer à tout le monde</span>
-                <CopyLink url={inviteUrl} />
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2 sm:justify-end">
+            <div className="flex flex-wrap gap-2 lg:justify-end">
               {!isNew && <ShareButton url={inviteUrl} familyName={family.name} />}
               {archivedCount > 0 && (
                 <Link className="btn b-light" href={`/f/${family.slug}/archives`} style={{ minHeight: 40 }}>
@@ -239,7 +231,6 @@ export default async function FamilyPage({ params, searchParams }: Props) {
         viewerId={user.id}
         sections={sections}
         openGiftId={cadeau ?? null}
-        membersEditor={isAdmin ? <FamilySettings key="membres" {...settingsProps} variant="members" /> : null}
         aside={
           // Encart Secret Santa : seulement si l'option est activée (à la création ou dans les Réglages)
           family.santaMode ? (
