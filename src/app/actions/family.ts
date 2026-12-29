@@ -10,6 +10,7 @@ import { requireAdmin, requireMember } from "@/lib/queries";
 import { defaultEventDate, parisDay, randomColor, randomToken, slugify } from "@/lib/utils";
 import type { FormState } from "./auth";
 import { activity } from "@/lib/activity";
+import { closeEvent } from "@/lib/event-archive";
 
 export type ActionResult = { ok: true; url?: string; message?: string } | { ok: false; error: string };
 
@@ -150,15 +151,15 @@ export async function renameFamily(familyId: string, name: string): Promise<Acti
   }
 }
 
-/** Titre et date de l'événement (admin). Changer la date relance le rappel J-7. */
+/** Titre et date de l'événement (admin). Changer la date relance le rappel J-7. Si le précédent est passé, il est d'abord archivé. */
 export async function setEvent(familyId: string, name: string, isoDate: string): Promise<ActionResult> {
   try {
     const user = await requireUser();
     await requireAdmin(user.id, familyId);
-    await db.family.update({
-      where: { id: familyId },
-      data: { eventName: eventNameSchema.parse(name), eventDate: parseEventDate(isoDate), reminderSentFor: null },
-    });
+    const data = { eventName: eventNameSchema.parse(name), eventDate: parseEventDate(isoDate), reminderSentFor: null };
+    // sinon les réservations et le tirage de l'événement passé suivraient dans le nouveau
+    await closeEvent(familyId);
+    await db.family.update({ where: { id: familyId }, data });
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (e) {
@@ -261,19 +262,13 @@ export async function createResetLink(familyId: string, userId: string): Promise
   }
 }
 
-/** Fin de l'événement : archive les cadeaux réservés ou à plusieurs. */
-export async function cleanLists(familyId: string): Promise<ActionResult> {
+/** La popup « c'est rangé » a été vue : elle ne reviendra plus pour cet archivage. */
+export async function markArchiveSeen(familyId: string, archiveId: string): Promise<ActionResult> {
   try {
     const user = await requireUser();
-    await requireAdmin(user.id, familyId);
-    const family = await db.family.findUniqueOrThrow({ where: { id: familyId } });
-    const year = Number(new Intl.DateTimeFormat("fr-FR", { year: "numeric", timeZone: "Europe/Paris" }).format(family.eventDate));
-    const res = await db.gift.updateMany({
-      where: { familyId, archivedAt: null, deletedAt: null, takeMode: { in: ["SEUL", "A_PLUSIEURS"] } },
-      data: { archivedAt: new Date(), archiveYear: year, archiveEvent: family.eventName },
-    });
-    revalidatePath("/", "layout");
-    return { ok: true, message: `${res.count} cadeau${res.count > 1 ? "x" : ""} archivé${res.count > 1 ? "s" : ""}.` };
+    const archive = await db.eventArchive.findFirst({ where: { id: archiveId, familyId }, select: { id: true } });
+    if (archive) await db.membership.updateMany({ where: { userId: user.id, familyId }, data: { archiveSeenId: archive.id } });
+    return { ok: true };
   } catch (e) {
     return fail(e);
   }

@@ -7,6 +7,8 @@ import { NotificationBell } from "./notification-bell";
 import { InstallButton, InstallPrompt } from "./install-app";
 import type { CurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { archiveNews } from "@/lib/event-archive";
+import { ArchiveNews } from "./archive-news";
 import { BottomBar, FamiliesNavLink } from "./bottom-bar";
 
 const BULB_COLORS = ["#F2C65A", "#FF4A5C", "#5FB37C", "#6F8FD8", "#F2C65A", "#FF4A5C", "#5FB37C", "#E8823A"];
@@ -95,6 +97,8 @@ export async function FestiveHeader({
   const todo = await db.giftParticipant.count({
     where: { userId: user.id, status: "A_ACHETER", gift: { archivedAt: null, deletedAt: null, family: { memberships: { some: { userId: user.id } } } } },
   });
+  // « Noël 2026, c'est rangé ! » : pas sur Ma hotte (page gardée sur l'appareil, la popup y reviendrait) ni pendant un partage
+  const news = current === "familles" || current === "profil" ? await archiveNews(user.id) : [];
   const navClass = "hidden px-1 py-2.5 text-[15px] font-semibold whitespace-nowrap no-underline sm:inline";
   const navStyle = (on: boolean): CSSProperties => ({
     color: "#FFF9EE",
@@ -122,7 +126,7 @@ export async function FestiveHeader({
           {navLink("/profil", "Mon profil", "profil")}
           <InstallButton />
           {/* proposition d'installation : seulement une fois connecté (pas pendant la création de compte) */}
-          <InstallPrompt />
+          {news.length > 0 ? <ArchiveNews news={news} /> : <InstallPrompt />}
           <span className="hidden sm:contents">
             <NotificationBell />
           </span>

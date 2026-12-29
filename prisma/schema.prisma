@@ -79,6 +79,23 @@ model Family {
   memberships Membership[]
   gifts       Gift[]
   secretSantas SecretSanta[]
+  archives     EventArchive[]
+}
+
+/// Un événement passé et archivé (« Noël 2026 »), une seule fois par famille et par date
+model EventArchive {
+  id         String   @id @default(cuid())
+  familyId   String
+  family     Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  eventName  String
+  /// date (AAAA-MM-JJ) de l'événement, à Paris
+  eventDay   String
+  year       Int
+  giftCount  Int      @default(0)
+  /// même instant que Gift.archivedAt pour les cadeaux archivés avec lui
+  archivedAt DateTime
+
+  @@unique([familyId, eventDay])
 }
 
 model Membership {
@@ -93,6 +110,8 @@ model Membership {
   prevSeenAt DateTime?
   /// nom affiché dans cette famille (« Maman », « Papi Michou »…), sinon le prénom
   nickname   String?
+  /// dernier archivage annoncé à cette personne (popup vue une seule fois)
+  archiveSeenId String?
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   family   Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
 

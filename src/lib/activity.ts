@@ -4,7 +4,7 @@
 //   [24/11/2026 16:20] famille  « Famille Leroy » créée par Julien
 //   [24/11/2026 16:22] arrivée  Sophie rejoint Famille Leroy (sans compte)
 
-type Kind = "souhait" | "idée" | "famille" | "arrivée";
+type Kind = "souhait" | "idée" | "famille" | "arrivée" | "archive";
 
 const STAMP = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",

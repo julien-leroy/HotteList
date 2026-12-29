@@ -6,11 +6,13 @@ import { personSelect, familyNicknames, withNickname, requireMember } from "@/li
 import { FestiveHeader, HeroTitle } from "@/components/festive";
 import { Avatar } from "@/components/avatar";
 import { formatPrice } from "@/lib/format";
+import { eventLabel } from "@/lib/event-cycle";
 
 export const metadata = { title: "Années passées" };
 
-export default async function Archives({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Archives({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ evenement?: string }> }) {
   const { slug } = await params;
+  const { evenement } = await searchParams;
   const user = await requireUser(`/f/${slug}/archives`);
   const family = await db.family.findUnique({ where: { slug } });
   if (!family) notFound();
@@ -28,17 +30,19 @@ export default async function Archives({ params }: { params: Promise<{ slug: str
     participants: g.participants.map((p) => ({ ...p, user: withNickname(p.user, names) })),
   }));
 
-  // Par année, puis par personne. Sur ses propres cadeaux, on ne montre pas qui les a offerts.
-  // Une section par événement passé (« Noël 2026 », « Anniversaire de Léa 2027 »…)
-  const years = new Map<string, Map<string, { person: (typeof gifts)[number]["recipient"]; gifts: typeof gifts }>>();
+  // Un événement à la fois (« Noël 2026 », « Anniversaire de Léa 2027 »…), le plus récent d'abord ;
+  // puis par personne. Sur ses propres cadeaux, on ne montre pas qui les a offerts.
+  const events = new Map<string, Map<string, { person: (typeof gifts)[number]["recipient"]; gifts: typeof gifts }>>();
   for (const g of gifts) {
-    const y = `${g.archiveEvent ?? "Noël"} ${g.archiveYear ?? g.archivedAt!.getFullYear()}`;
-    const byPerson = years.get(y) ?? new Map();
+    const label = eventLabel(g.archiveEvent ?? "Noël", g.archiveYear ?? g.archivedAt!.getFullYear());
+    const byPerson = events.get(label) ?? new Map();
     const entry = byPerson.get(g.recipientId) ?? { person: g.recipient, gifts: [] };
     entry.gifts.push(g);
     byPerson.set(g.recipientId, entry);
-    years.set(y, byPerson);
+    events.set(label, byPerson);
   }
+  const labels = [...events.keys()];
+  const selected = evenement && events.has(evenement) ? evenement : labels[0];
 
   return (
     <div className="min-h-screen bg-creme">
@@ -48,16 +52,30 @@ export default async function Archives({ params }: { params: Promise<{ slug: str
             ← {family.name}
           </Link>
           <HeroTitle>Années passées</HeroTitle>
-          <p className="m-0 text-base hero-soft">Ce qu&apos;on s&apos;est offert, année après année.</p>
+          <p className="m-0 text-base hero-soft">Ce qu&apos;on s&apos;est offert, événement par événement.</p>
         </div>
       </FestiveHeader>
       <main className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 pt-7 pb-24">
-        {years.size === 0 && <p className="m-0 text-gris">Rien d&apos;archivé pour l&apos;instant : ça arrive après « Nettoyer les listes ».</p>}
-        {[...years.entries()].map(([year, people]) => (
-          <section key={year} className="flex flex-col gap-5">
-            <h2 className="font-display m-0 text-[44px] leading-none font-bold italic text-rouge">{year}</h2>
+        {!selected && <p className="m-0 text-gris">Rien pour l&apos;instant. Les cadeaux offerts arrivent ici tout seuls, une semaine après chaque événement.</p>}
+        {selected && (
+          <section className="flex flex-col gap-5">
+            {labels.length > 1 && (
+              <nav className="flex flex-wrap gap-2" aria-label="Événements passés">
+                {labels.map((l) => (
+                  <Link
+                    key={l}
+                    href={`/f/${family.slug}/archives?evenement=${encodeURIComponent(l)}`}
+                    aria-current={l === selected ? "page" : undefined}
+                    className={`btn b-sm ${l === selected ? "b-primary" : "b-soft"}`}
+                  >
+                    {l}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            <h2 className="font-display m-0 text-[36px] leading-tight font-bold text-rouge sm:text-[44px]">{selected}</h2>
             <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(320px,100%),1fr))" }}>
-              {[...people.values()].map(({ person, gifts: list }) => (
+              {[...events.get(selected)!.values()].map(({ person, gifts: list }) => (
                 <div key={person.id} className="panel flex flex-col gap-3 p-5">
                   <div className="flex items-center gap-3">
                     <Avatar person={person} size={40} />
@@ -80,7 +98,7 @@ export default async function Archives({ params }: { params: Promise<{ slug: str
               ))}
             </div>
           </section>
-        ))}
+        )}
       </main>
     </div>
   );

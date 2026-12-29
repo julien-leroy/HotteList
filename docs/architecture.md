@@ -1,6 +1,6 @@
 # HotteList — architecture technique (version simplifiée)
 
-_Document de référence. Dernière mise à jour : 17 décembre 2026 (page d'accueil publique, voir § 19 ; page famille allégée, voir § 18) ; 8 décembre 2026 (Ma hotte : liste à cocher hors ligne, barre d’onglets sur téléphone, ouverture sur la dernière famille) ; 23 novembre 2026 (lecture des liens site par site, illustrations par catégorie, nouveau formulaire d'ajout ; avatars illustrés, mode discret des idées ; 21 novembre : entrée dans une famille sans compte ni mot de passe, comptes non vérifiés gardés un an sur l'appareil ; avant : barre de la famille allégée, plus de défilement horizontal sur téléphone ; cartes avec description, ajout sur téléphone, Secret Santa lancé depuis l'encart ; titres en Damion, favicon, montagnes en entier, ordre des listes, bouton de téléchargement ; avant : export PDF / Excel, Secret Santa)._
+_Document de référence. Dernière mise à jour : 29 décembre 2026 (archivage automatique des événements, voir § 6) ; 17 décembre 2026 (page d'accueil publique, voir § 19 ; page famille allégée, voir § 18) ; 8 décembre 2026 (Ma hotte : liste à cocher hors ligne, barre d’onglets sur téléphone, ouverture sur la dernière famille) ; 23 novembre 2026 (lecture des liens site par site, illustrations par catégorie, nouveau formulaire d'ajout ; avatars illustrés, mode discret des idées ; 21 novembre : entrée dans une famille sans compte ni mot de passe, comptes non vérifiés gardés un an sur l'appareil ; avant : barre de la famille allégée, plus de défilement horizontal sur téléphone ; cartes avec description, ajout sur téléphone, Secret Santa lancé depuis l'encart ; titres en Damion, favicon, montagnes en entier, ordre des listes, bouton de téléchargement ; avant : export PDF / Excel, Secret Santa)._
 _Développement lancé le 9 novembre 2026. Ajout de souhait et d'idée en popup depuis la v1.1. Code : https://github.com/julien-leroy/HotteList_
 
 ## 1. Décisions prises
@@ -23,7 +23,7 @@ _Développement lancé le 9 novembre 2026. Ajout de souhait et d'idée en popup 
 | Cadeau à plusieurs | On indique seulement qu'on participe (pas de montant). Les détails se règlent en commentaire |
 | Comptes gérés | Un adulte crée et administre des comptes « en procuration » (ex. ses enfants) et voit tout sur leurs listes |
 | Événement | Chaque famille a un **événement** : titre et date. Par défaut **Noël, le 25 décembre** ; à la création, « Changer » propose Noël, Anniversaire (« Anniversaire de … » pré-rempli) ou Autre, avec une date au choix (pas dans le passé). Modifiable ensuite par l'admin |
-| Fin de l'événement | Un encart « L'événement est terminé » avec un bouton **« Nettoyer les listes »** : il archive tous les cadeaux réservés ou à plusieurs, et laisse sur les listes ceux qui n'ont pas été offerts |
+| Fin de l'événement | **Tout est automatique** (29 décembre 2026) : 7 jours après sa date, l'événement est archivé dans « Années passées », Noël est reconduit à l'année suivante, et chacun en est prévenu une fois par une popup (§ 6) |
 | DA | Validée le 12 novembre 2026 (détail : document « da-hottelist » du projet). En-têtes pointillés avec guirlande et montagnes, sur deux fonds : **vert sapin** par défaut (accueil, connexion, mes familles, profil, courses) et **bordeaux** en second pour l'univers d'une famille (page famille, années passées, invitation), via `tone` de `FestiveHeader` et `AuthLayout`. Sac `#CF2B35`, or `#FFCB2E`, encre `#1F3A2C`, crème `#F7F1E3`. **Damion** (manuscrite, licence libre OFL, depuis le 14 novembre à la place de Santa Natale dont la version gratuite remplaçait chiffres et ponctuation par un tampon) pour « Hotte » et les titres courts qui tiennent sur une ligne (`HeroTitle` et `listTitleProps` de `src/lib/script-metrics.ts` décident ; sinon Merienda), **Merienda** gras (manuscrite lisible) pour les autres titres, **Fraunces** italique seulement pour le « List » du logo, **Inter** pour le reste |
 | Ma hotte | Page `/courses` (appelée « Mes courses » jusqu'au 8 décembre 2026, refaite ce jour-là) : **liste à cocher** de tout ce que j'offre. Toute la ligne coche (« géré », privé) ; les cadeaux d'une même personne restent ensemble, ce qui est géré descend dans « Géré (n) » replié. En haut, « X sur Y gérés », barre de progression et reste ≈ ma part (cadeau à plusieurs divisé). En dessous, le **rappel par personne**. **Hors ligne** : liste gardée sur l'appareil (localStorage `hl-courses`), coches faites sans réseau en attente (`hl-courses-pending`) puis envoyées au retour du réseau par `/api/courses` (GET / POST, pas d'action serveur : reste valable après une mise à jour). En base, `GiftParticipant.status` garde ses valeurs : décoché = `A_ACHETER`, coché = `ACHETE` (`EMBALLE`, ancien, compte comme géré) |
 | Secret Santa | **Option de famille** (`Family.santaMode`) : case « Activer le Secret Santa » à la création, ou dans les Réglages (admin). L'activer ne tire rien : elle fait apparaître l'encart à droite de la page famille (absent sinon), d'où un admin **lance le tirage** entre tous les membres qui ont leur compte (3 minimum). Chacun reçoit une notification et un **e-mail** (sans le nom, si adresse confirmée et rappels activés), puis clique sur **« Découvrir »** : animation où les prénoms défilent puis s'arrêtent sur la personne tirée (`revealedAt`). Encart sur le côté de la page famille (en haut sur téléphone) : « Vous offrez un cadeau à … », budget, « Revoir le tirage ». La liste de la personne tirée passe **en premier**, sur fond doré. Réglages admin : budget, **Relancer le tirage** (tout le monde redécouvre), compteur « X sur Y l'ont découvert ». Chacun ne voit que son tirage, admin compris ; le nom ne quitte le serveur qu'au clic sur « Découvrir ». Couper le mode annule le tirage |
@@ -145,14 +145,18 @@ Supprimés : Docker, PostgreSQL, sharp et stockage d'images, Better Auth.
 - Effet : notification dans la cloche (« Claire vous a mentionné sur « Casque » pour Julien : … ») et **e-mail** si l'adresse est confirmée et que le réglage « M'envoyer un e-mail quand quelqu'un me mentionne » est actif (Mon compte, activé par défaut). L'e-mail montre la carte du cadeau (image, titre, prix, pour qui, famille) et le commentaire encadré, la mention de la personne surlignée en doré, avec un bouton « Voir le cadeau et répondre ». Limite : 30 e-mails de mention par heure et par auteur.
 - Affichage : mentions en surbrillance dans les commentaires ; la sienne en doré.
 
-## 6. Fin de l'événement : « Nettoyer les listes »
+## 6. Fin de l'événement : archivage automatique
 
-- Chaque famille a un **événement** (`eventName`, « Noël » par défaut) et une **date** (25 décembre par défaut), modifiables par l'admin. Ils s'affichent partout : cartes des familles (« Noël · J-46 »), page famille, invitation, encart de fin, archives, e-mail de rappel. Changer la date relance le rappel J-7.
-- Le lendemain de cette date (heure de Paris), la page famille affiche en haut un encart vert sapin et or : « C'est fini pour Noël ! Merci à tous », avec un récapitulatif « 18 cadeaux offerts · 13 encore sur les listes ».
-- Le bouton **« Nettoyer les listes »** n'apparaît que pour les **admins** et ouvre d'abord une confirmation détaillée.
-- **Effet** : les cadeaux réservés seuls ou à plusieurs reçoivent `archivedAt` et `archiveYear` et disparaissent des listes ; les autres restent avec leurs commentaires ; rien n'est supprimé.
-- Après nettoyage, l'encart devient « Les listes sont prêtes pour la suite » et invite l'admin à choisir la date du prochain événement.
-- **Années passées** (`/f/[slug]/archives`) : ce qui a été offert, par événement (« Noël 2026 », « Anniversaire de Léa 2027 ») et par personne. On voit qui a offert quoi, sauf sur ses propres cadeaux.
+- Chaque famille a un **événement** (`eventName`, « Noël » par défaut) et une **date** (25 décembre par défaut), modifiables par l'admin. Changer la date relance le rappel J-7.
+- **Dès le lendemain** (heure de Paris), un encart sur la page famille : « C'est fini pour Noël ! Merci à tous », avec le jour où les cadeaux iront dans « Années passées ». Aucun compteur (il laissait deviner les idées secrètes), aucun bouton.
+- **7 jours après l'événement** (`ARCHIVE_DELAY_DAYS`, `src/lib/event-cycle.ts`), `closeEvent` (`src/lib/event-archive.ts`) fait tout en une transaction : les cadeaux réservés ou à plusieurs reçoivent `archivedAt`, `archiveYear`, `archiveEvent` et quittent les listes ; les autres restent ; le **tirage du Secret Santa se termine** (l'option reste activée) ; une ligne `EventArchive` est créée, qui empêche toute double clôture.
+- **Déclenchement** : `src/instrumentation.ts`, au démarrage du serveur puis toutes les heures (pas de cron), et par sécurité à l'ouverture de la page famille.
+- **Noël est reconduit** au même jour de l'année suivante (titre contenant « Noël », ou date du 25 décembre). **Autre événement** : encart « Quel est le prochain événement ? » pour l'admin (Noël déjà rempli), « Un admin va choisir » pour les autres.
+- **Changer d'événement avant les 7 jours**, une fois la date passée, archive d'abord l'ancien.
+- **Popup « Noël 2026, c'est rangé ! »** (`ArchiveNews`, dans `FestiveHeader`), une seule fois par membre (`Membership.archiveSeenId`) : cadeaux archivés, prochain rendez-vous, « Voir les cadeaux ». Pas pour qui est arrivé après, ni sur Ma hotte (page gardée sur l'appareil).
+- **Choix assumé** : l'archive montre aussi à chacun les idées secrètes réservées pour lui, puisque l'événement est passé.
+- **Années passées** (`/f/[slug]/archives?evenement=Noël 2026`) : un événement à la fois, choisi en haut, puis par personne. On voit qui a offert quoi, sauf sur ses propres cadeaux.
+- Entre deux événements, l'encart Secret Santa est masqué tant que le prochain est à plus de 90 jours et qu'aucun tirage n'est lancé (toujours possible dans les Réglages).
 - **Rappel J-7** par e-mail (script `npm run rappels`, cron quotidien), une seule fois par événement.
 
 ## 7. Modèle de données
@@ -163,7 +167,7 @@ Les noms dans le code sont en anglais (`prisma/schema.prisma`).
 User           id, firstName, lastName?, login? (unique, vide pour un compte géré ou invité), passwordHash?, avatarColor, avatar? (« 07 »), avatarBg? (clé du fond), guest, managedById?, email? (unique), emailVerifiedAt?, emailReminders, emailMentions
 Session        id (empreinte du jeton), userId, expiresAt
 Family         id, name, slug unique avec suffixe aléatoire (ex. famille-leroy-7kq2), createdById, eventName (défaut « Noël »), eventDate, reminderSentFor?, santaMode
-Membership     userId, familyId, role (ADMIN | MEMBRE), nickname?, joinedAt, lastSeenAt?, prevSeenAt?   — unique (userId, familyId)
+Membership     userId, familyId, role (ADMIN | MEMBRE), nickname?, joinedAt, lastSeenAt?, prevSeenAt?, archiveSeenId?   — unique (userId, familyId)
 Gift           id, familyId, recipientId, createdById, kind (SOUHAIT | IDEE),
                title, description?, url?, price?, imageUrl? (adresse https ou « illu:<clé> »), siteOrigin?, favorite, position,
                takeMode (AUCUN | SEUL | A_PLUSIEURS), contentUpdatedAt, archivedAt?, archiveYear?, archiveEvent?, deletedAt?
@@ -172,6 +176,7 @@ Comment        id, giftId, authorId, text (mentions : @[Libellé](id)), createdA
 PasswordResetToken id (empreinte), userId, expiresAt, usedAt?
 EmailCode      id, userId, email, purpose (VERIFY | LOGIN | RESET | SIGNUP | ACCOUNT), codeHash, passwordHash? (ACCOUNT), attempts, expiresAt, usedAt?
 Notification   id, userId, text, link?, readAt?
+EventArchive   id, familyId, eventName, eventDay (AAAA-MM-JJ), year, giftCount, archivedAt   — unique (familyId, eventDay)
 SecretSanta    id, familyId, createdById, budget?, createdAt
 SecretSantaAssignment santaId, giverId, receiverId, revealedAt?     — un seul cercle : personne ne se tire soi-même
 ```
@@ -198,7 +203,7 @@ Droits d'écriture vérifiés côté serveur, dans chaque action :
 - Statut d'achat : seulement le participant lui-même, et lui seul le voit.
 - Secret Santa (activer, lancer, refaire, couper) : admin. Chaque participant ne reçoit que son propre tirage.
 - **Pseudo dans la famille** : chaque membre peut changer le nom sous lequel n'importe quel membre apparaît dans cette famille (clic sur le titre de sa liste, ex. « Dominique » → « Maman ») ; vide = retour au prénom. Le pseudo sert partout dans la famille : titres, puces, réservations, commentaires, @mentions, notifications, tirage au sort, archives. Le vrai prénom reste affiché en petit.
-- Nettoyer les listes, changer le titre ou la date de l'événement, renommer la famille (aussi d'un clic sur le nom en haut de la page), régénérer le lien, nommer ou retirer un admin : admin de la famille. Une famille garde toujours au moins un admin. **Seul un compte complet peut être nommé admin** (le bouton n'apparaît pas pour les autres ; vérifié côté serveur). Dans « Membres », un membre sans compte HotteList est marqué « Sans compte » et n'a pas de bouton « Mot de passe oublié ».
+- Changer le titre ou la date de l'événement, renommer la famille (aussi d'un clic sur le nom en haut de la page), régénérer le lien, nommer ou retirer un admin : admin de la famille. Une famille garde toujours au moins un admin. **Seul un compte complet peut être nommé admin** (le bouton n'apparaît pas pour les autres ; vérifié côté serveur). Dans « Membres », un membre sans compte HotteList est marqué « Sans compte » et n'a pas de bouton « Mot de passe oublié ».
 - Créer une famille : compte complet (sinon la carte « Créer une famille » propose de créer son compte ou de confirmer son e-mail).
 
 ## 9. Profil : déplacer ou copier un souhait
@@ -273,7 +278,7 @@ Une ligne courte dans la console du serveur à chaque événement marquant, à l
 [24/11/2026 16:17] arrivée  Tonton Marc ajouté·e à Famille Leroy par Julien
 ```
 
-Seulement : souhait ou idée créés, famille créée, arrivée dans une famille (par le lien avec ou sans compte, à l'inscription, ou ajout par l'admin). Titres coupés à 50 caractères. Les lectures de liens gardent leur propre ligne `[apercu-lien]`.
+Seulement : souhait ou idée créés, famille créée, arrivée dans une famille (par le lien avec ou sans compte, à l'inscription, ou ajout par l'admin), événement archivé. Titres coupés à 50 caractères. Les lectures de liens gardent leur propre ligne `[apercu-lien]`.
 
 ## 17. Lien d'invitation
 

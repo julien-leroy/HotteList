@@ -7,7 +7,7 @@ import { FestiveHeader, HeroTitle } from "@/components/festive";
 import { IconChevronLeft, IconStar } from "@/components/icons";
 import { FamilyBoard, type Section } from "@/components/family-board";
 import { FamilySettings } from "@/components/family-settings";
-import { EventOver } from "@/components/event-over";
+import { EventOver, NextEvent } from "@/components/event-over";
 import { InvitePage, JoinPage } from "@/components/invite";
 import { SantaAside } from "@/components/santa";
 import { mailEnabled } from "@/lib/mail";
@@ -17,7 +17,9 @@ import { GuestBanner } from "@/components/guest-banner";
 import { RememberFamily } from "@/components/recent-families";
 import { FamilyNameEdit } from "@/components/family-name-edit";
 import Link from "next/link";
-import { daysUntil, isEventOver, parisDay } from "@/lib/utils";
+import { daysUntil, defaultEventDate, isEventOver, parisDay } from "@/lib/utils";
+import { archiveDate, isArchiveDue } from "@/lib/event-cycle";
+import { closeEvent } from "@/lib/event-archive";
 import { eventDay, plural } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ cadeau?: string }> };
@@ -31,6 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FamilyPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { cadeau } = await searchParams;
+  // Le serveur s'en charge toutes les heures ; ici, pour ne jamais afficher un événement qui devrait déjà être archivé
+  const due = await db.family.findUnique({ where: { slug }, select: { id: true, eventDate: true } });
+  if (due && isArchiveDue(due.eventDate)) await closeEvent(due.id);
   const family = await db.family.findUnique({
     where: { slug },
     include: {
@@ -129,14 +134,12 @@ export default async function FamilyPage({ params, searchParams }: Props) {
   const over = isEventOver(family.eventDate);
   const days = daysUntil(family.eventDate);
 
-  let recap: { taken: number; free: number } | null = null;
-  if (over) {
-    const [taken, free] = await Promise.all([
-      db.gift.count({ where: { familyId: family.id, archivedAt: null, deletedAt: null, takeMode: { in: ["SEUL", "A_PLUSIEURS"] } } }),
-      db.gift.count({ where: { familyId: family.id, archivedAt: null, deletedAt: null, takeMode: "AUCUN" } }),
-    ]);
-    recap = { taken, free };
-  }
+  // Déjà archivé et pas reconduit (autre que Noël) : le prochain événement reste à choisir
+  const closed =
+    over && (await db.eventArchive.count({ where: { familyId: family.id, eventDay: parisDay(family.eventDate) } })) > 0;
+
+  // Entre deux événements : pas d'encart « Lancer le tirage » pendant des mois (les Réglages le permettent toujours)
+  const santaAsleep = closed || (!santa && archivedCount > 0 && days > 90);
 
   const appUrl = (process.env.APP_URL ?? "").replace(/\/$/, "");
   const inviteUrl = `${appUrl}/f/${family.slug}`;
@@ -187,7 +190,7 @@ export default async function FamilyPage({ params, searchParams }: Props) {
               </Link>
               <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-ivoire">
                 <IconStar className="text-or-clair" />
-                {over ? `${family.eventName} : terminé` : days === 0 ? `${family.eventName} : c'est le grand jour !` : `${family.eventName} · ${eventDay(family.eventDate)} · J-${days}`}
+                {closed ? "Prochain événement à choisir" : over ? `${family.eventName} : terminé` : days === 0 ? `${family.eventName} : c'est le grand jour !` : `${family.eventName} · ${eventDay(family.eventDate)} · J-${days}`}
               </span>
               <span className="hide-phone text-[15px] hero-soft">
                 ·{" "}
@@ -223,7 +226,8 @@ export default async function FamilyPage({ params, searchParams }: Props) {
         </div>
       )}
 
-      {recap && <EventOver eventName={family.eventName} familyId={family.id} isAdmin={isAdmin} taken={recap.taken} free={recap.free} />}
+      {over && !closed && <EventOver eventName={family.eventName} archivedOn={eventDay(archiveDate(family.eventDate))} />}
+      {closed && <NextEvent familyId={family.id} isAdmin={isAdmin} christmas={parisDay(defaultEventDate())} today={parisDay(new Date())} />}
 
       <FamilyBoard
         familyId={family.id}
@@ -233,7 +237,7 @@ export default async function FamilyPage({ params, searchParams }: Props) {
         openGiftId={cadeau ?? null}
         aside={
           // Encart Secret Santa : seulement si l'option est activée (à la création ou dans les Réglages)
-          family.santaMode ? (
+          family.santaMode && !santaAsleep ? (
             <SantaAside
               familyId={family.id}
               isAdmin={isAdmin}

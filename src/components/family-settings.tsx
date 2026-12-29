@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   createResetLink,
@@ -44,6 +44,11 @@ export function FamilySettings({
   const [name, setName] = useState(family.name);
   const [date, setDate] = useState(family.eventDate);
   const [eventName, setEventName] = useState(family.eventName);
+  // L'événement peut aussi changer ailleurs (Noël reconduit, encart « prochain événement »)
+  useEffect(() => {
+    setDate(family.eventDate);
+    setEventName(family.eventName);
+  }, [family.eventDate, family.eventName]);
   const [resetUrl, setResetUrl] = useState<{ who: string; url: string } | null>(null);
   const [guestName, setGuestName] = useState("");
   // Liste des membres repliée pour l'admin (réglages d'abord), dépliée pour les autres (c'est tout ce qu'ils voient)
