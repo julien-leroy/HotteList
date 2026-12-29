@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { setEvent } from "@/app/actions/family";
+import { archiveNow, setEvent } from "@/app/actions/family";
 import { IconStar } from "./icons";
-import { useAction } from "./toaster";
+import { confirmDialog, useAction } from "./toaster";
 
 function Banner({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
@@ -27,10 +27,31 @@ function Banner({ title, children, action }: { title: string; children: ReactNod
   );
 }
 
-/** L'événement est passé : les listes seront archivées toutes seules, personne n'a rien à faire. */
-export function EventOver({ eventName, archivedOn }: { eventName: string; archivedOn: string }) {
+/** L'événement est passé : les listes s'archivent toutes seules, ou tout de suite si un admin le souhaite. */
+export function EventOver({ familyId, isAdmin, eventName, archivedOn, christmas }: { familyId: string; isAdmin: boolean; eventName: string; archivedOn: string; christmas: boolean }) {
+  const { pending, run } = useAction();
   return (
-    <Banner title={`C'est fini pour ${eventName} ! Merci à tous`}>
+    <Banner
+      title={`C'est fini pour ${eventName} ! Merci à tous`}
+      action={
+        isAdmin && (
+          <button
+            className="btn b-light"
+            disabled={pending}
+            onClick={async () => {
+              const ok = await confirmDialog({
+                title: "Archiver les cadeaux ?",
+                message: `Les cadeaux réservés iront dans « Années passées », pour toute la famille. Les autres souhaits restent sur les listes.${christmas ? " Noël sera reconduit à l'année suivante." : ""}`,
+                confirmLabel: "Archiver les cadeaux",
+              });
+              if (ok) run(() => archiveNow(familyId));
+            }}
+          >
+            {pending ? "Archivage…" : "Archiver les cadeaux"}
+          </button>
+        )
+      }
+    >
       Les cadeaux offerts iront tout seuls dans «&nbsp;Années passées&nbsp;» le {archivedOn}.
     </Banner>
   );

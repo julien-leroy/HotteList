@@ -18,7 +18,7 @@ import { RememberFamily } from "@/components/recent-families";
 import { FamilyNameEdit } from "@/components/family-name-edit";
 import Link from "next/link";
 import { daysUntil, defaultEventDate, isEventOver, parisDay } from "@/lib/utils";
-import { archiveDate, isArchiveDue } from "@/lib/event-cycle";
+import { archiveDate, isArchiveDue, isChristmas } from "@/lib/event-cycle";
 import { closeEvent } from "@/lib/event-archive";
 import { eventDay, plural } from "@/lib/format";
 
@@ -226,7 +226,7 @@ export default async function FamilyPage({ params, searchParams }: Props) {
         </div>
       )}
 
-      {over && !closed && <EventOver eventName={family.eventName} archivedOn={eventDay(archiveDate(family.eventDate))} />}
+      {over && !closed && <EventOver familyId={family.id} isAdmin={isAdmin} christmas={isChristmas(family.eventName, family.eventDate)} eventName={family.eventName} archivedOn={eventDay(archiveDate(family.eventDate))} />}
       {closed && <NextEvent familyId={family.id} isAdmin={isAdmin} christmas={parisDay(defaultEventDate())} today={parisDay(new Date())} />}
 
       <FamilyBoard

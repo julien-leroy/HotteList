@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { isVerified, requireUser, tokenDigest } from "@/lib/auth";
 import { mailEnabled } from "@/lib/mail";
 import { requireAdmin, requireMember } from "@/lib/queries";
-import { defaultEventDate, parisDay, randomColor, randomToken, slugify } from "@/lib/utils";
+import { defaultEventDate, isEventOver, parisDay, randomColor, randomToken, slugify } from "@/lib/utils";
 import type { FormState } from "./auth";
 import { activity } from "@/lib/activity";
 import { closeEvent } from "@/lib/event-archive";
@@ -257,6 +257,21 @@ export async function createResetLink(familyId: string, userId: string): Promise
     });
     const base = process.env.APP_URL ?? "";
     return { ok: true, url: `${base}/reinitialiser/${token}` };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** « Archiver les cadeaux » : l'admin n'attend pas l'archivage automatique. Seulement une fois l'événement passé. */
+export async function archiveNow(familyId: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    await requireAdmin(user.id, familyId);
+    const family = await db.family.findUniqueOrThrow({ where: { id: familyId }, select: { eventDate: true } });
+    // déjà archivé entre-temps (autre admin, automatique) : rien à dire, la page se met à jour
+    if (!(await closeEvent(familyId)) && !isEventOver(family.eventDate)) throw new Error("L'événement n'est pas encore passé.");
+    revalidatePath("/", "layout");
+    return { ok: true };
   } catch (e) {
     return fail(e);
   }

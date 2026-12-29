@@ -148,7 +148,7 @@ Supprimés : Docker, PostgreSQL, sharp et stockage d'images, Better Auth.
 ## 6. Fin de l'événement : archivage automatique
 
 - Chaque famille a un **événement** (`eventName`, « Noël » par défaut) et une **date** (25 décembre par défaut), modifiables par l'admin. Changer la date relance le rappel J-7.
-- **Dès le lendemain** (heure de Paris), un encart sur la page famille : « C'est fini pour Noël ! Merci à tous », avec le jour où les cadeaux iront dans « Années passées ». Aucun compteur (il laissait deviner les idées secrètes), aucun bouton.
+- **Dès le lendemain** (heure de Paris), un encart sur la page famille : « C'est fini pour Noël ! Merci à tous », avec le jour où les cadeaux iront dans « Années passées ». Aucun compteur (il laissait deviner les idées secrètes). Un admin peut ne pas attendre : bouton **« Archiver les cadeaux »** (`archiveNow`, avec confirmation), même effet que l'archivage automatique.
 - **7 jours après l'événement** (`ARCHIVE_DELAY_DAYS`, `src/lib/event-cycle.ts`), `closeEvent` (`src/lib/event-archive.ts`) fait tout en une transaction : les cadeaux réservés ou à plusieurs reçoivent `archivedAt`, `archiveYear`, `archiveEvent` et quittent les listes ; les autres restent ; le **tirage du Secret Santa se termine** (l'option reste activée) ; une ligne `EventArchive` est créée, qui empêche toute double clôture.
 - **Déclenchement** : `src/instrumentation.ts`, au démarrage du serveur puis toutes les heures (pas de cron), et par sécurité à l'ouverture de la page famille.
 - **Noël est reconduit** au même jour de l'année suivante (titre contenant « Noël », ou date du 25 décembre). **Autre événement** : encart « Quel est le prochain événement ? » pour l'admin (Noël déjà rempli), « Un admin va choisir » pour les autres.
